@@ -185,6 +185,15 @@ namespace FateBastion.UI.World
 
                 yield return null;
             }
+
+            // The loop ends as soon as the last wave is cleared, before its checkpoint: take the final sample here.
+            if (game == null || game.Flow == null)
+            {
+                Debug.LogError("[Perf] Soak: the match was lost before the last wave.");
+                yield break;
+            }
+
+            _probe.SampleMemory($"{_args.Label} soak end w{game.Flow.WavesCleared}");
         }
 
         private static IEnumerator WaitForMatch(Action<GameManager> found, GameManager ignore = null)
