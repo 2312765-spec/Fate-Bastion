@@ -103,7 +103,6 @@ namespace FateBastion.Editor.Import
             passive.id = assetName;
             passive.displayName = heroName;
             passive.damageType = damageType;
-            passive.damageMultiplier = 1f;
             passive.aimMode = AimMode.Auto;
             passive.radius = areaRadius;
             passive.buffType = buffType;
@@ -120,8 +119,19 @@ namespace FateBastion.Editor.Import
                 // ASSUMPTION (Q3): the CSV has no kind column, so a non-buff passive takes its kind from
                 // attackType and fires on every basic attack.
                 passive.kind = KindFromAttackType(attackType);
-                passive.trigger = PassiveTrigger.OnEveryHit;
+
+                // trigger, nthHit and damageMultiplier are not in the CSV: they are set by hand on the asset
+                // (e.g. Chiến binh Sấm: every 3rd hit ×2, GDD 6) and kept on re-import, like prefab/icon.
+                // Defaults only for a new asset, or one that was a Buff before (Aura/None is wrong for a hit).
+                if (created || passive.trigger == PassiveTrigger.Aura || passive.trigger == PassiveTrigger.None)
+                {
+                    passive.trigger = PassiveTrigger.OnEveryHit;
+                    passive.nthHit = 1;
+                    passive.damageMultiplier = 1f;
+                }
             }
+
+            if (passive.kind == SkillKind.Buff) passive.damageMultiplier = 1f;
 
             EditorUtility.SetDirty(passive);
             if (created)

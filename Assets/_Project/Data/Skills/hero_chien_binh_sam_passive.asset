@@ -17,7 +17,7 @@ MonoBehaviour:
   icon: {fileID: 0}
   kind: 0
   aimMode: 0
-  damageMultiplier: 1
+  damageMultiplier: 2
   damageType: 0
   status: {fileID: 0}
   radius: 0
@@ -30,8 +30,8 @@ MonoBehaviour:
   buffType: 0
   buffValue: 0
   buffRadius: 0
-  trigger: 1
-  nthHit: 1
+  trigger: 2
+  nthHit: 3
   animTrigger: 
   vfx: {fileID: 0}
   sfx: {fileID: 0}
