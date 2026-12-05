@@ -302,7 +302,7 @@ public enum GameState  { Loading, Preparing, InWave, Resting, Won, Lost }
 | Asset | Field gắn tay | Người gắn |
 |---|---|---|
 | `HeroData` | prefab, icon | C |
-| `SkillData` | Ultimate Long Vương (cả asset), tham chiếu VFX prefab | A (VFX prefab do C làm) |
+| `SkillData` | Ultimate Long Vương (cả asset), tham chiếu VFX prefab; passive không phải Buff: `trigger`, `nthHit`, `damageMultiplier` (importer giữ nguyên khi import lại) | A (VFX prefab do C làm) |
 | `LevelData` | `hpMultiplier` (1.0 / 1.15 / 1.3), `displayName`, `enemyTypesPreview` | A (TRACEABILITY S0-10) |
 | `EnemyData` | prefab | A (`Enemy_Base` + Variant của C) |
 
