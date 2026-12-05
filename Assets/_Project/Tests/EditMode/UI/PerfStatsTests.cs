@@ -136,6 +136,14 @@ namespace FateBastion.Tests.EditMode.UI
         }
 
         [Test]
+        public void TryParse_HeroesFlag_PlacesHeroes()
+        {
+            Assert.IsTrue(PerfBenchmarkArgs.TryParse(new[] { "game.exe", PerfBenchmarkArgs.Flag }, "-perfHeroes", out var a));
+
+            Assert.IsTrue(a.Heroes);
+        }
+
+        [Test]
         public void TryParse_EnvTokens_OverrideDefaults()
         {
             Assert.IsTrue(PerfBenchmarkArgs.TryParse(new[] { "Unity.exe" },

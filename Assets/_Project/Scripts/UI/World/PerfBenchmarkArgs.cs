@@ -7,7 +7,7 @@ namespace FateBastion.UI.World
 
     /// <summary>
     /// Options of the C-15 benchmark, read from the command line of a Development build
-    /// (<c>-perfBenchmark [-perfMode soak] [-perfWave 50] [-perfSpeed 2] [-perfSeconds 30] [-perfLabel x] [-perfNoQuit] [-perfKeepDebug]
+    /// (<c>-perfBenchmark [-perfMode soak] [-perfWave 50] [-perfSpeed 2] [-perfSeconds 30] [-perfLabel x] [-perfNoQuit] [-perfKeepDebug] [-perfHeroes]
     /// [-perfCascades 2] [-perfShadowDistance 35] [-perfNoSsao]</c>)
     /// or from the FB_PERF_BENCHMARK environment variable set by Tools > Perf (same tokens, space separated).
     /// </summary>
@@ -40,6 +40,8 @@ namespace FateBastion.UI.World
         public bool QuitWhenDone;
         /// <summary>Keep the F1 DebugPanel enabled during the capture (by default it is disabled, as in Release).</summary>
         public bool KeepDebugPanel;
+        /// <summary>Fps mode: check every hero's skill alone, then capture with all heroes placed (Ultimate pressed when full).</summary>
+        public bool Heroes;
         /// <summary>URP what-ifs for the running player only (0 / negative = keep the asset value).</summary>
         public int ShadowCascades;
         public float ShadowDistance;
@@ -122,6 +124,7 @@ namespace FateBastion.UI.World
                             a.ShadowDistance = d;
                         break;
                     case "-perfNoSsao": a.DisableSsao = true; break;
+                    case "-perfHeroes": a.Heroes = true; break;
                 }
             }
         }

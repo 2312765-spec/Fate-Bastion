@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using FateBastion.Enemies;
 using FateBastion.Game;
+using FateBastion.Heroes;
 
 namespace FateBastion.UI.World
 {
@@ -131,10 +132,8 @@ namespace FateBastion.UI.World
 
             var paths = FindAnyObjectByType<LevelPaths>();
             int spawned = 0;
-            float warmup = _args.WarmupSeconds;
-            float settle = PerfBenchmarkArgs.SettleSeconds;
-            bool capturing = false;
-            while (true)
+
+            void TopUp()
             {
                 while (enemies.ActiveEnemies.Count + enemies.QueuedCount < _args.MinEnemies)
                 {
@@ -150,6 +149,39 @@ namespace FateBastion.UI.World
                     enemies.RequestSpawn(g.enemy, g.pathIndex, 0, start);
                     spawned++;
                 }
+            }
+
+            PerfHeroScenario heroes = null;
+            if (_args.Heroes)
+            {
+                var pool = FindAnyObjectByType<HeroPool>();
+                if (pool == null || paths == null)
+                {
+                    Debug.LogError("[Skill] No HeroPool or LevelPaths in the scene; heroes skipped.");
+                }
+                else
+                {
+                    heroes = new PerfHeroScenario(pool, paths.GetPath(0));
+                    TopUp();
+                    // Solo check with the field full, then everyone on the path for the capture.
+                    IEnumerator solo = heroes.RunSolo();
+                    while (solo.MoveNext())
+                    {
+                        TopUp();
+                        yield return solo.Current;
+                    }
+
+                    heroes.PlaceAll();
+                }
+            }
+
+            float warmup = _args.WarmupSeconds;
+            float settle = PerfBenchmarkArgs.SettleSeconds;
+            bool capturing = false;
+            while (true)
+            {
+                TopUp();
+                heroes?.TickUltimates();
 
                 if (!capturing)
                 {
@@ -160,13 +192,24 @@ namespace FateBastion.UI.World
                     if (settle <= 0f)
                     {
                         if (warmup <= 0f) Debug.LogWarning($"[Perf] Only {enemies.ActiveEnemies.Count} enemies after warm-up.");
-                        _probe.Begin($"{_args.Label} fps w{_args.Wave} x{_args.Speed:0.#}", _args.Seconds, enemies);
+                        _probe.Begin($"{_args.Label} fps w{_args.Wave} x{_args.Speed:0.#}{(heroes != null ? " heroes" : string.Empty)}",
+                            _args.Seconds, enemies);
+                        heroes?.BeginCount();
                         capturing = true;
                     }
                 }
                 else if (!_probe.IsCapturing) break;
 
                 yield return null;
+            }
+
+            if (heroes != null)
+            {
+                int hits = heroes.EndCount();
+                Debug.Log($"[Skill] Capture: {heroes.Placed.Count} heroes, {hits} hits, Ultimate {heroes.UltimatesActivated} cast / " +
+                          $"{heroes.UltimateAttempts} presses with full rage; solo failures {heroes.Failures}.");
+                if (heroes.UltimatesActivated == 0) Debug.LogError("[Skill] No Ultimate was cast during the capture.");
+                heroes.ReleaseAll();
             }
         }
 
