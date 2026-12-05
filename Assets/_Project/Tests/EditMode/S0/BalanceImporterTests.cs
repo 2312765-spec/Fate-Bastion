@@ -140,6 +140,41 @@ namespace FateBastion.Tests.EditMode.S0
         }
 
         [Test]
+        public void Import_RunTwice_KeepsHandSetNthHitPassive()
+        {
+            BalanceImportRequest request = RealCsvRequest();
+            BalanceImporter.Import(request);
+
+            // Chiến binh Sấm: every 3rd hit ×2 (GDD 6), set by hand because the CSV has no column for it.
+            var passive = Load<SkillData>(request.SkillsFolder, "hero_chien_binh_sam_passive");
+            passive.trigger = PassiveTrigger.OnNthHit;
+            passive.nthHit = 3;
+            passive.damageMultiplier = 2f;
+            EditorUtility.SetDirty(passive);
+            AssetDatabase.SaveAssets();
+
+            BalanceImporter.Import(request);
+
+            passive = Load<SkillData>(request.SkillsFolder, "hero_chien_binh_sam_passive");
+            Assert.AreEqual(PassiveTrigger.OnNthHit, passive.trigger);
+            Assert.AreEqual(3, passive.nthHit);
+            Assert.AreEqual(2f, passive.damageMultiplier, 0.001f);
+            Assert.AreEqual(SkillKind.MeleeHit, passive.kind, "CSV-driven fields are still written");
+        }
+
+        [Test]
+        public void ImportHeroes_NewPassive_FiresOnEveryHitWithMultiplier1()
+        {
+            BalanceImportRequest request = RealCsvRequest();
+            BalanceImporter.Import(request);
+
+            var passive = Load<SkillData>(request.SkillsFolder, "hero_cung_thu_passive");
+            Assert.AreEqual(PassiveTrigger.OnEveryHit, passive.trigger);
+            Assert.AreEqual(1, passive.nthHit);
+            Assert.AreEqual(1f, passive.damageMultiplier, 0.001f);
+        }
+
+        [Test]
         public void ImportHeroes_LinksPassiveSkillAndCopiesStats()
         {
             BalanceImportRequest request = RealCsvRequest();
