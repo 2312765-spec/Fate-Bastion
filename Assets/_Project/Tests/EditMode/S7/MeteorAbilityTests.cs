@@ -18,8 +18,8 @@ namespace FateBastion.Tests.EditMode.S7
             CancelStack.ResetAll();
             AbilityEvents.ResetAll();
             _routerObject = new GameObject("TestInputRouter");
-            _router = _routerObject.AddComponent<MeteorTestInputRouter>();
-            _ability = new MeteorAbility(_router, 45f, 0.8f);
+            _router = new MeteorTestInputRouter(_routerObject);
+            _ability = new MeteorAbility(_router.Router, 45f, 0.8f);
         }
 
         [TearDown]

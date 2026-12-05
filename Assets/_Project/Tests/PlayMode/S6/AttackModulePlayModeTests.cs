@@ -134,7 +134,10 @@ namespace FateBastion.Tests.PlayMode.S6
             int rageEvents = 0;
             _hero.OnRageChanged += (current, maximum) => rageEvents++;
             EnemyController enemy = _rig.Manager.ActiveEnemies[0];
-            for (int i = 0; i < 24 && _hero.CurrentRage < _hero.MaximumRage; i++)
+            // Bounded by game time, not a frame count: targeting rescans 5-10 times per game second, so with the
+            // very short frames of a full test run 24 frames were not enough to land 20 attacks.
+            float deadline = Time.time + 2f;
+            while (Time.time < deadline && _hero.CurrentRage < _hero.MaximumRage)
                 yield return null;
 
             Assert.AreEqual(100f, _hero.CurrentRage, 1e-5f);
