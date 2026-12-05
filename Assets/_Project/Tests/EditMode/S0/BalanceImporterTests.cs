@@ -190,7 +190,7 @@ namespace FateBastion.Tests.EditMode.S0
             Assert.AreEqual(AttackType.Projectile, archer.attackType);
             Assert.AreEqual(12f, archer.damage, 0.001f);
             Assert.AreEqual(1.25f, archer.attacksPerSecond, 0.001f);
-            Assert.AreEqual(9f, archer.range, 0.001f);
+            Assert.AreEqual(10.8f, archer.range, 0.001f);
 
             Assert.IsNotNull(archer.passiveSkill, "the importer links <id>_passive");
             Assert.AreEqual("hero_cung_thu_passive", archer.passiveSkill.id);
