@@ -401,7 +401,7 @@ Không có (offline).
 | Bán | hoàn `floor(goldSpent × 0.5)` |
 | Vàng | bắt đầu 300; quái thường +5, đặc biệt +10, boss +150; cuối wave 50 + 10×n; bỏ qua +50 |
 | Thành | 20 máu; thường −1, đặc biệt −2, boss −10; sao ≥15/≥8/còn sống |
-| Màn | 15 wave; chuẩn bị 15 s; nghỉ 8 s; boss wave 5/10/15; đường chính ~90 m |
+| Màn | 15 wave; chuẩn bị 15 s; nghỉ 8 s; boss wave 5/10/15; đường chính ~130 m (đường bay ~100 m) |
 | Quái | Thường 40 HP 2.5 m/s · Nhanh ×0.5 HP ×1.8 tốc · Giáp ×1.5 HP, giáp 50% · Bay ×0.8 HP đường riêng · Boss ×15 HP, giáp/kháng 20%, 3 Nhanh/12 s |
 | Hệ | Lửa Bỏng 20%/s 3 s · Băng chậm 30% 2 s (≤60%, boss 50%) · Lôi nảy 2 quái trong 3 m, −30%/lần |
 | Hào quang Chỉ huy | 6 m, +25% tốc đánh, 5 lần/s |

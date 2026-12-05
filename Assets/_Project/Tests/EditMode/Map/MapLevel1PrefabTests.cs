@@ -26,10 +26,10 @@ namespace FateBastion.Tests.EditMode.Map
         private const string SplineContainerType = "SplineContainer";
         private const string SplineExtrudeType = "SplineExtrude";
 
-        // Tolerances for checking the layout, not balance numbers: S2 asks for a main path of about 90 m,
+        // Tolerances for checking the layout, not balance numbers: S2 asks for a main path of about 130 m,
         // flying enemies fly 2 m high, the map is about 60 x 60 m (GDD 3).
-        private const float MainPathMinLength = 85f;
-        private const float MainPathMaxLength = 95f;
+        private const float MainPathMinLength = 125f;
+        private const float MainPathMaxLength = 140f;
         private const float FlyingHeight = 2f;
         private const float HeightTolerance = 0.1f;
         private const float LandmarkReach = 5f;
@@ -74,7 +74,7 @@ namespace FateBastion.Tests.EditMode.Map
         }
 
         [Test]
-        public void MainPath_Length_IsAbout90m()
+        public void MainPath_Length_IsAbout130m()
         {
             RequirePrefab();
             float length = MainPath().Length;
