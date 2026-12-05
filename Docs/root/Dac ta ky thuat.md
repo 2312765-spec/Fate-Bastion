@@ -200,7 +200,7 @@ _Đọc CLAUDE.md và Docs/Specs/S1.md. Lập kế hoạch triển khai hệ th�
 
 - Bỏ qua wave: wave sau bắt đầu ngay, quái cũ vẫn tiếp tục đi. 
 
-- Đường chính dài khoảng 90 m, quái thường đi 2.5 m/s (khoảng 35 giây). 
+- Đường chính dài khoảng 130 m, quái thường đi 2.5 m/s (khoảng 53 giây); đường bay khoảng 100 m. 
 
 ### **Trường hợp đặc biệt:** 
 

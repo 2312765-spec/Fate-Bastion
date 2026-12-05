@@ -321,7 +321,7 @@ public enum GameState  { Loading, Preparing, InWave, Resting, Won, Lost }
 | Bán | hoàn `floor(goldSpent × 0.5)` (vd Epic cấp 2 → 306) |
 | Vàng | bắt đầu 300; quái thường +5, đặc biệt +10, boss +150; cuối wave 50 + 10 × n; bỏ qua chờ +50 |
 | Thành | 20 máu; thường −1, đặc biệt −2, boss −10; sao: ≥15 → 3★, ≥8 → 2★, còn sống → 1★ |
-| Màn | 15 wave; chuẩn bị 15 s; nghỉ 8 s; boss wave 5/10/15; đường chính ~90 m |
+| Màn | 15 wave; chuẩn bị 15 s; nghỉ 8 s; boss wave 5/10/15; đường chính ~130 m (đường bay ~100 m) |
 | Quái | Thường 40 HP 2.5 m/s · Nhanh ×0.5 HP ×1.8 tốc độ · Giáp ×1.5 HP, giáp 50% · Bay ×0.8 HP, đường riêng · Boss ×15 HP, giáp/kháng 20%, gọi 3 Nhanh mỗi 12 s |
 | Hệ | Lửa: Bỏng 20%/s 3 s · Băng: chậm 30% 2 s (tối đa 60%, boss 50% hiệu lực) · Lôi: nảy 2 quái trong 3 m, −30%/lần |
 | Hào quang Chỉ huy | 6 m, +25% tốc đánh, kiểm tra 5 lần/s |
