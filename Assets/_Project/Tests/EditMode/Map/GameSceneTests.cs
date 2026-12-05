@@ -7,7 +7,8 @@ namespace FateBastion.Tests.EditMode.Map
 {
     /// <summary>
     /// Scenes/Game.unity holds the instances a match needs (TEAM_ASSIGNMENT 2: Map, _GameSystems, _UIRoot, _Audio,
-    /// Player) with the scene references wired. Read as text so the test does not open the scene.
+    /// Player, plus C's WorldUI_Canvas: health bars, warnings, damage numbers, selected hero range) with the scene
+    /// references wired. Read as text so the test does not open the scene.
     /// </summary>
     public class GameSceneTests
     {
@@ -20,7 +21,10 @@ namespace FateBastion.Tests.EditMode.Map
             "Assets/_Project/Prefabs/Systems/_UIRoot.prefab",
             "Assets/_Project/Prefabs/Systems/_Audio.prefab",
             "Assets/_Project/Prefabs/Player/Player.prefab",
+            "Assets/_Project/Prefabs/UI/World/WorldUI_Canvas.prefab",
         };
+
+        private const string WorldUiPath = "Assets/_Project/Prefabs/UI/World/WorldUI_Canvas.prefab";
 
         private static string ReadScene()
         {
@@ -47,6 +51,20 @@ namespace FateBastion.Tests.EditMode.Map
             // Overrides of prefab instances that point to another instance in the scene (fileID ≠ 0).
             var wired = new Regex("propertyPath: " + field + @"\s+value:[^\n]*\n\s+objectReference: \{fileID: [1-9]");
             Assert.IsTrue(wired.IsMatch(ReadScene()), $"{field} is not assigned in Game.unity.");
+        }
+
+        [Test]
+        public void GameScene_WorldUi_HasEnemyManager()
+        {
+            // The WorldUI_Canvas instance block must point its WorldUiRoot._enemyManager to the scene's EnemyManager,
+            // otherwise WorldUiRoot logs an error and shows no health bars and no range ring.
+            string guid = AssetDatabase.AssetPathToGUID(WorldUiPath);
+            Match instance = Regex.Match(ReadScene(),
+                @"--- !u!1001 &\d+\r?\nPrefabInstance:(?:(?!\n--- ).)*?m_SourcePrefab: \{fileID: 100100000, guid: " + guid,
+                RegexOptions.Singleline);
+            Assert.IsTrue(instance.Success, "Game.unity has no WorldUI_Canvas.");
+            StringAssert.IsMatch(@"propertyPath: _enemyManager\s+value:[^\n]*\n\s+objectReference: \{fileID: [1-9]", instance.Value,
+                "WorldUI_Canvas: WorldUiRoot._enemyManager is not assigned.");
         }
     }
 }
