@@ -7,7 +7,8 @@ namespace FateBastion.UI.World
 
     /// <summary>
     /// Options of the C-15 benchmark, read from the command line of a Development build
-    /// (<c>-perfBenchmark [-perfMode soak] [-perfWave 50] [-perfSpeed 2] [-perfSeconds 30] [-perfLabel x] [-perfNoQuit] [-perfKeepDebug]</c>)
+    /// (<c>-perfBenchmark [-perfMode soak] [-perfWave 50] [-perfSpeed 2] [-perfSeconds 30] [-perfLabel x] [-perfNoQuit] [-perfKeepDebug]
+    /// [-perfCascades 2] [-perfShadowDistance 35] [-perfNoSsao]</c>)
     /// or from the FB_PERF_BENCHMARK environment variable set by Tools > Perf (same tokens, space separated).
     /// </summary>
     public struct PerfBenchmarkArgs
@@ -39,6 +40,12 @@ namespace FateBastion.UI.World
         public bool QuitWhenDone;
         /// <summary>Keep the F1 DebugPanel enabled during the capture (by default it is disabled, as in Release).</summary>
         public bool KeepDebugPanel;
+        /// <summary>URP what-ifs for the running player only (0 / negative = keep the asset value).</summary>
+        public int ShadowCascades;
+        public float ShadowDistance;
+        public bool DisableSsao;
+
+        public bool HasRenderOverrides => ShadowCascades > 0 || ShadowDistance >= 0f || DisableSsao;
 
         public static PerfBenchmarkArgs Defaults => new PerfBenchmarkArgs
         {
@@ -51,6 +58,7 @@ namespace FateBastion.UI.World
             SoakWaves = DefaultSoakWaves,
             SoakCheckpointEvery = DefaultSoakCheckpointEvery,
             Label = "run",
+            ShadowDistance = -1f,
             QuitWhenDone = true
         };
 
@@ -103,6 +111,17 @@ namespace FateBastion.UI.World
                         break;
                     case "-perfNoQuit": a.QuitWhenDone = false; break;
                     case "-perfKeepDebug": a.KeepDebugPanel = true; break;
+                    case "-perfCascades":
+                        // URP accepts 1 to 4 cascades.
+                        int c = PositiveInt(value, 0);
+                        if (c >= 1 && c <= 4) a.ShadowCascades = c;
+                        break;
+                    case "-perfShadowDistance":
+                        // 0 is valid here: no shadows at all, as a reference point.
+                        if (float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float d) && d >= 0f)
+                            a.ShadowDistance = d;
+                        break;
+                    case "-perfNoSsao": a.DisableSsao = true; break;
                 }
             }
         }

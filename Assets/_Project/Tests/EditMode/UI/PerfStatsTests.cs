@@ -97,6 +97,37 @@ namespace FateBastion.Tests.EditMode.UI
         }
 
         [Test]
+        public void TryParse_NoRenderFlags_KeepsAssetSettings()
+        {
+            Assert.IsTrue(PerfBenchmarkArgs.TryParse(new[] { "game.exe", PerfBenchmarkArgs.Flag }, null, out var a));
+
+            Assert.IsFalse(a.HasRenderOverrides);
+        }
+
+        [Test]
+        public void TryParse_RenderFlags_SetOverrides()
+        {
+            Assert.IsTrue(PerfBenchmarkArgs.TryParse(new[] { "game.exe", PerfBenchmarkArgs.Flag,
+                "-perfCascades", "2", "-perfShadowDistance", "0", "-perfNoSsao" }, null, out var a));
+
+            Assert.AreEqual(2, a.ShadowCascades);
+            Assert.AreEqual(0f, a.ShadowDistance);
+            Assert.IsTrue(a.DisableSsao);
+            Assert.IsTrue(a.HasRenderOverrides);
+        }
+
+        [TestCase("5")]
+        [TestCase("0")]
+        [TestCase("x")]
+        public void TryParse_BadCascades_KeepsAsset(string value)
+        {
+            PerfBenchmarkArgs.TryParse(new[] { "game.exe", PerfBenchmarkArgs.Flag, "-perfCascades", value }, null, out var a);
+
+            Assert.AreEqual(0, a.ShadowCascades);
+            Assert.IsFalse(a.HasRenderOverrides);
+        }
+
+        [Test]
         public void TryParse_KeepDebugFlag_KeepsDebugPanel()
         {
             Assert.IsTrue(PerfBenchmarkArgs.TryParse(new[] { "game.exe", PerfBenchmarkArgs.Flag, "-perfKeepDebug" }, null, out var a));

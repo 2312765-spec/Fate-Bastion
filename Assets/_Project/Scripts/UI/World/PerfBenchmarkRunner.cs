@@ -87,6 +87,7 @@ namespace FateBastion.UI.World
             }
 
             LogImguiBehaviours();
+            Debug.Log($"[Perf] Render: {PerfRenderOverrides.Apply(_args)}");
 
             game.Castle.Invincible = true;
             game.TimeControl.SetSpeed(_args.Speed);

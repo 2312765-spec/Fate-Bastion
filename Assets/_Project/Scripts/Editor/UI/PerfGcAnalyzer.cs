@@ -86,6 +86,7 @@ namespace FateBastion.Editor.UI
                 }
             }
 
+            string counters = RenderCounters(start, last);
             ProfilerDriver.ClearAllFrames();
 
             var list = new List<KeyValuePair<string, Row>>(rows);
@@ -100,6 +101,49 @@ namespace FateBastion.Editor.UI
                 Row r = list[i].Value;
                 sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0:0.0}\t{1:0.00}\t{2}\t{3}",
                     (double)r.Bytes / Math.Max(1, frames), (double)r.Calls / Math.Max(1, frames), r.Frames, list[i].Key));
+            }
+
+            sb.AppendLine();
+            sb.Append(counters);
+            return sb.ToString();
+        }
+
+        // Render counters of Development players, to see where draw calls come from (shadows, batching, skinning).
+        private static readonly string[] RenderCounterNames =
+        {
+            "Draw Calls Count", "Batches Count", "SetPass Calls Count", "Triangles Count",
+            "Shadow Casters Count", "Visible Skinned Meshes Count",
+            "Static Batched Draw Calls Count", "Static Batches Count",
+            "Dynamic Batched Draw Calls Count", "Dynamic Batches Count",
+            "Instanced Batched Draw Calls Count", "Instanced Batches Count",
+            "Render Textures Count", "Used Textures Count"
+        };
+
+        private static string RenderCounters(int start, int last)
+        {
+            var sums = new double[RenderCounterNames.Length];
+            var ids = new int[RenderCounterNames.Length];
+            int frames = 0;
+            for (int frame = start; frame <= last; frame++)
+            {
+                using (RawFrameDataView view = ProfilerDriver.GetRawFrameDataView(frame, 0))
+                {
+                    if (view == null || !view.valid) continue;
+                    if (frames == 0)
+                        for (int i = 0; i < ids.Length; i++) ids[i] = view.GetMarkerId(RenderCounterNames[i]);
+                    frames++;
+                    for (int i = 0; i < ids.Length; i++)
+                        if (ids[i] != FrameDataView.invalidMarkerId) sums[i] += view.GetCounterValueAsLong(ids[i]);
+                }
+            }
+
+            var sb = new StringBuilder();
+            sb.AppendLine($"Render counters, average of {frames} frames:");
+            for (int i = 0; i < ids.Length; i++)
+            {
+                string value = ids[i] == FrameDataView.invalidMarkerId ? "n/a"
+                    : (sums[i] / Math.Max(1, frames)).ToString("0.0", CultureInfo.InvariantCulture);
+                sb.AppendLine($"{RenderCounterNames[i]}\t{value}");
             }
 
             return sb.ToString();
