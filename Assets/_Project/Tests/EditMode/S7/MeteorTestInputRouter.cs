@@ -1,16 +1,34 @@
+using System.Reflection;
 using FateBastion.Core;
+using UnityEngine;
 
 namespace FateBastion.Tests.EditMode.S7
 {
-    /// <summary>Exposes ability input events for deterministic EditMode tests.</summary>
-    public sealed class MeteorTestInputRouter : InputRouter
+    /// <summary>
+    /// Drives a real <see cref="InputRouter"/> for deterministic EditMode tests. Not a MonoBehaviour subclass: the
+    /// EditMode test assembly is Editor-only and Unity refuses to add components defined there ("editor script").
+    /// The router's protected Raise methods are reached by reflection instead.
+    /// </summary>
+    public sealed class MeteorTestInputRouter
     {
-        protected override void Awake()
+        private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
+
+        /// <summary>Added on <paramref name="host"/>; Awake does not run in EditMode, so the scene singleton is untouched.</summary>
+        public MeteorTestInputRouter(GameObject host)
         {
-            // The test injects this router directly and must not replace the scene's singleton.
+            Router = host.AddComponent<InputRouter>();
         }
 
-        public void PressMeteor() => RaiseMeteor();
-        public void SelectDeckSlot(int slot) => RaiseDeckSlot(slot);
+        public InputRouter Router { get; }
+
+        public void PressMeteor() => Raise("RaiseMeteor");
+        public void SelectDeckSlot(int slot) => Raise("RaiseDeckSlot", slot);
+
+        private void Raise(string method, params object[] args)
+        {
+            MethodInfo info = typeof(InputRouter).GetMethod(method, Flags)
+                ?? throw new System.MissingMethodException(nameof(InputRouter), method);
+            info.Invoke(Router, args);
+        }
     }
 }
