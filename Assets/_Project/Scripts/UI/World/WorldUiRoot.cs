@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using FateBastion.Core;
 using FateBastion.Enemies;
 
 namespace FateBastion.UI.World
@@ -8,7 +9,8 @@ namespace FateBastion.UI.World
     /// <summary>
     /// Root of the dynamic world UI canvas (C-14, S10): listens to EnemyManager.OnEnemySpawned/Despawned
     /// (TEAM_ASSIGNMENT 3.1 #9) and runs the health bars, hit flashes and the off-screen warning from one LateUpdate.
-    /// Reads enemy data only; never changes enemy HP or state.
+    /// Reads enemy data only; never changes enemy HP or state. Also draws the attack range of the selected hero
+    /// (<see cref="HeroRangeRing"/>, from HeroEvents).
     /// </summary>
     [DisallowMultipleComponent]
     public class WorldUiRoot : MonoBehaviour
@@ -27,7 +29,14 @@ namespace FateBastion.UI.World
         private Action<EnemyController> _onSpawned;
         private Action<EnemyController> _onDespawned;
         private WorldHealthBarPresenter _healthBars;
+        private HeroRangeRing _rangeRing;
+        private Action<HeroEventInfo> _onHeroSelected;
+        private Action<HeroEventInfo> _onHeroUpgraded;
+        private Action<HeroEventInfo> _onHeroSold;
         private bool _subscribed;
+
+        /// <summary>Null until the component is enabled with valid references.</summary>
+        public HeroRangeRing RangeRing => _rangeRing;
 
         /// <summary>Null until the component is enabled with valid references.</summary>
         public WorldHealthBarPresenter HealthBars => _healthBars;
@@ -50,6 +59,9 @@ namespace FateBastion.UI.World
         {
             _onSpawned = HandleSpawned;
             _onDespawned = HandleDespawned;
+            _onHeroSelected = info => _rangeRing?.HandleSelected(info);
+            _onHeroUpgraded = info => _rangeRing?.HandleUpgraded(info);
+            _onHeroSold = info => _rangeRing?.HandleSold(info);
         }
 
         private void OnEnable()
@@ -58,11 +70,20 @@ namespace FateBastion.UI.World
 
             _enemyManager.OnEnemySpawned += _onSpawned;
             _enemyManager.OnEnemyDespawned += _onDespawned;
+            HeroEvents.OnHeroSelected += _onHeroSelected;
+            HeroEvents.OnHeroUpgraded += _onHeroUpgraded;
+            HeroEvents.OnHeroSold += _onHeroSold;
             _subscribed = true;
 
             // Enemies spawned before the UI was enabled (or while it was disabled) still get a bar.
             IReadOnlyList<EnemyController> active = _enemyManager.ActiveEnemies;
             for (int i = 0; i < active.Count; i++) _healthBars.Attach(active[i]);
+        }
+
+        private void OnDestroy()
+        {
+            _rangeRing?.Dispose();
+            _rangeRing = null;
         }
 
         private void OnDisable()
@@ -72,7 +93,14 @@ namespace FateBastion.UI.World
                 _enemyManager.OnEnemySpawned -= _onSpawned;
                 _enemyManager.OnEnemyDespawned -= _onDespawned;
             }
+            if (_subscribed)
+            {
+                HeroEvents.OnHeroSelected -= _onHeroSelected;
+                HeroEvents.OnHeroUpgraded -= _onHeroUpgraded;
+                HeroEvents.OnHeroSold -= _onHeroSold;
+            }
             _subscribed = false;
+            _rangeRing?.Hide();
 
             _healthBars?.DetachAll();
             if (_warning != null) _warning.Hide();
@@ -113,6 +141,7 @@ namespace FateBastion.UI.World
             }
 
             _healthBars = new WorldHealthBarPresenter(_healthBarPrefab, _healthBarParent, _settings);
+            _rangeRing = new HeroRangeRing(transform, _settings);
             return true;
         }
 

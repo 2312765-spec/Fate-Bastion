@@ -164,6 +164,19 @@ namespace FateBastion.Tests.EditMode.S0
         }
 
         [Test]
+        public void ImportHeroes_Notes_BecomePassiveDescription()
+        {
+            BalanceImportRequest request = RealCsvRequest();
+            BalanceImporter.Import(request);
+
+            var passive = Load<SkillData>(request.SkillsFolder, "hero_phu_thuy_lua_passive");
+            Assert.AreEqual("Cầu lửa nổ vùng", passive.description);
+            // Quoted cell with commas inside (CSV reader): kept whole.
+            var archer = Load<SkillData>(request.SkillsFolder, "hero_cung_thu_passive");
+            StringAssert.StartsWith("Mũi tên, sét nảy 2 quái", archer.description);
+        }
+
+        [Test]
         public void ImportHeroes_ThanhNu_PassiveIsBuffWithValue030AndRadius5()
         {
             BalanceImportRequest request = RealCsvRequest();

@@ -21,6 +21,7 @@ namespace FateBastion.Editor.UI
         public const string WhiteSpritePath = UiBuildKit.WhiteSpritePath;
 
         public const string HudName = "HUD_Match";
+        public const string PassiveTextName = "PassiveText";
         public const string DeckSlotName = "DeckSlot";
         public const string CooldownSlotName = "CooldownSlot";
         public const int DeckSlotCount = 5;
@@ -196,6 +197,7 @@ namespace FateBastion.Editor.UI
             Vertical(header, 2f, TextAnchor.UpperLeft);
             AddText(Node("NameLevelText", header), "Thánh Nữ · Cấp 2/3", SemiBold, 30f, TextColor, TextAlignmentOptions.Left);
             AddText(Node("TagsText", header), "Epic · Lửa · Hỗ trợ", Regular, 22f, MutedTextColor, TextAlignmentOptions.Left);
+            BuildPassiveText(content);
 
             RectTransform stats = Node("Stats", content);
             Vertical(stats, 4f, TextAnchor.UpperLeft);
@@ -221,6 +223,82 @@ namespace FateBastion.Editor.UI
             BuildButton(actions, "SellButton", "Bán (X) 306", 230f, 60f, 24f);
 
             panel.gameObject.SetActive(false); // Only while a hero is selected (OnHeroSelected).
+        }
+
+        /// <summary>
+        /// "Nội tại: …" line under the header (B fills it from SkillData.description). Wraps inside the panel width;
+        /// its height follows the text, so the panel grows with it.
+        /// </summary>
+        private static TextMeshProUGUI BuildPassiveText(RectTransform content)
+        {
+            TextMeshProUGUI text = AddText(Node(PassiveTextName, content), "<b>Nội tại:</b> Buff tốc đánh tướng trong 5 m",
+                Regular, 22f, TextColor, TextAlignmentOptions.TopLeft);
+            text.richText = true;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.overflowMode = TextOverflowModes.Overflow;
+            // Panel 560 minus 2 × 24 padding.
+            text.gameObject.AddComponent<LayoutElement>().preferredWidth = 512f;
+            return text;
+        }
+
+        [MenuItem("Tools/HUD/Add Hero Passive Text")]
+        public static void AddPassiveTextFromMenu() => AddPassiveText(GetPrefabPath(PrefabFolder, HudName));
+
+        /// <summary>
+        /// Adds PassiveText to the hero info panel of an existing HUD prefab (made before the line existed) without
+        /// rebuilding it, so hand edits are kept. Does nothing when it is already there. Also runs in batch mode.
+        /// </summary>
+        public static bool AddPassiveText(string hudPath)
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(hudPath) == null)
+            {
+                Debug.LogError($"[Add Hero Passive Text] {hudPath} not found.");
+                return false;
+            }
+
+            if (!TryLoadFonts("Add Hero Passive Text", out TMP_FontAsset regular, out TMP_FontAsset semiBold)) return false;
+            Begin(regular, semiBold);
+            GameObject root = PrefabUtility.LoadPrefabContents(hudPath);
+            try
+            {
+                Transform panel = FindDeep(root.transform, "HeroInfoPanel");
+                Transform content = panel != null ? panel.Find("Content") : null;
+                if (content == null)
+                {
+                    Debug.LogError($"[Add Hero Passive Text] {hudPath} has no HeroInfoPanel/Content.");
+                    return false;
+                }
+
+                if (content.Find(PassiveTextName) != null)
+                {
+                    Debug.Log($"[Add Hero Passive Text] {hudPath} already has {PassiveTextName}.");
+                    return true;
+                }
+
+                TextMeshProUGUI text = BuildPassiveText((RectTransform)content);
+                Transform header = content.Find("Header");
+                text.transform.SetSiblingIndex(header != null ? header.GetSiblingIndex() + 1 : 0);
+                PrefabUtility.SaveAsPrefabAsset(root, hudPath);
+                Debug.Log($"[Add Hero Passive Text] Added {PassiveTextName} to {hudPath}.");
+                return true;
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+                End();
+            }
+        }
+
+        private static Transform FindDeep(Transform parent, string name)
+        {
+            if (parent.name == name) return parent;
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                Transform found = FindDeep(parent.GetChild(i), name);
+                if (found != null) return found;
+            }
+
+            return null;
         }
 
         private static void BuildStatRow(RectTransform parent, string name, string label, string value, string next)

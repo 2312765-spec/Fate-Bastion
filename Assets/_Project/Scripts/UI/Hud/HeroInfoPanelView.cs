@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using FateBastion.Core;
 using FateBastion.Heroes;
+using FateBastion.Skills;
 
 namespace FateBastion.UI
 {
@@ -20,6 +21,7 @@ namespace FateBastion.UI
         private readonly Image _rarityFrame;
         private readonly TMP_Text _nameLevel;
         private readonly TMP_Text _tags;
+        private readonly TMP_Text _passive;
         private readonly StatRow _damage;
         private readonly StatRow _attackSpeed;
         private readonly StatRow _range;
@@ -49,6 +51,8 @@ namespace FateBastion.UI
             _rarityFrame = UiFind.Optional<Image>(panel, "RarityFrame");
             _nameLevel = UiFind.Optional<TMP_Text>(panel, "Content/Header/NameLevelText");
             _tags = UiFind.Optional<TMP_Text>(panel, "Content/Header/TagsText");
+            // Optional: HUD prefabs made before it existed have no PassiveText (Tools > HUD > Add Hero Passive Text).
+            _passive = UiFind.Optional<TMP_Text>(panel, "Content/PassiveText");
             _damage = new StatRow(panel, "Content/Stats/DamageRow");
             _attackSpeed = new StatRow(panel, "Content/Stats/AttackSpeedRow");
             _range = new StatRow(panel, "Content/Stats/RangeRow");
@@ -127,6 +131,7 @@ namespace FateBastion.UI
                 _tags.text = $"{UiText.RarityName(data.rarity)} · {HudFormat.ElementName(data.element)} · {HudFormat.RoleName(data.role)}";
             }
 
+            ShowPassive(data);
             ShowStats(table);
 
             int cost = _hero.NextUpgradeCost(rules);
@@ -137,6 +142,40 @@ namespace FateBastion.UI
             bool legendary = data.rarity == Rarity.Legendary;
             if (_ultimateGroup != null && _ultimateGroup.activeSelf != legendary) _ultimateGroup.SetActive(legendary);
             if (legendary && _controller != null) ShowRage(_controller.CurrentRage, _controller.MaximumRage);
+        }
+
+        /// <summary>Passive text (SkillData.description, from the notes column) and, for a Legendary, its Ultimate.</summary>
+        private void ShowPassive(HeroData data)
+        {
+            if (_passive == null) return;
+
+            string text = PassiveText(data);
+            bool show = text.Length > 0;
+            if (_passive.gameObject.activeSelf != show) _passive.gameObject.SetActive(show);
+            if (show) _passive.text = text;
+        }
+
+        /// <summary>"Nội tại: …" and, for a Legendary, "Ultimate · name: …"; empty when there is nothing to show.</summary>
+        public static string PassiveText(HeroData data)
+        {
+            if (data == null) return string.Empty;
+
+            string text = string.Empty;
+            SkillData passive = data.passiveSkill;
+            if (passive != null && !string.IsNullOrWhiteSpace(passive.description))
+                text = $"<b>Nội tại:</b> {passive.description.Trim()}";
+
+            SkillData ultimate = data.ultimateSkill;
+            if (data.rarity == Rarity.Legendary && ultimate != null)
+            {
+                string name = string.IsNullOrEmpty(ultimate.displayName) ? "Ultimate" : $"Ultimate · {ultimate.displayName}";
+                string line = string.IsNullOrWhiteSpace(ultimate.description)
+                    ? $"<b>{name}</b>"
+                    : $"<b>{name}:</b> {ultimate.description.Trim()}";
+                text = text.Length > 0 ? text + "\n" + line : line;
+            }
+
+            return text;
         }
 
         /// <summary>Ultimate button or key R. False (with a hint) when the rage is not full or nothing is in range.</summary>
