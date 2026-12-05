@@ -76,6 +76,9 @@ namespace FateBastion.Editor.Import
                 hero.damage = damage;
                 hero.attacksPerSecond = attacksPerSecond;
                 hero.range = range;
+                // Optional columns (Thương nhân): an empty cell or a missing column means none / rarity limit.
+                hero.goldPerWave = ParseGoldPerWave(row, file, id, report);
+                hero.maxPlaced = row.TryGetInt("maxPlaced", out int maxPlaced) && maxPlaced > 0 ? maxPlaced : 0;
 
                 // The passive is created by this importer, so linking it is safe; icon, prefab and
                 // ultimateSkill are assigned by hand and must never be touched here.
@@ -95,6 +98,38 @@ namespace FateBastion.Editor.Import
             }
 
             WarnAboutOrphans(request, report, seenIds);
+        }
+
+        /// <summary>"40/70/110" → {40, 70, 110} (one value per level). Empty or "0" → no gold.</summary>
+        public static int[] ParseGoldPerWave(string cell)
+        {
+            if (string.IsNullOrWhiteSpace(cell)) return new int[0];
+
+            string[] parts = cell.Split('/');
+            var values = new int[parts.Length];
+            bool any = false;
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (!int.TryParse(parts[i].Trim(), System.Globalization.NumberStyles.Integer,
+                        System.Globalization.CultureInfo.InvariantCulture, out values[i]) || values[i] < 0)
+                {
+                    return null;
+                }
+
+                any |= values[i] > 0;
+            }
+
+            return any ? values : new int[0];
+        }
+
+        private static int[] ParseGoldPerWave(CsvRow row, string file, string id, BalanceImportReport report)
+        {
+            row.TryGetString("goldPerWave", out string cell);
+            int[] values = ParseGoldPerWave(cell);
+            if (values != null) return values;
+
+            report.AddError(file, row.LineNumber, $"hero '{id}': goldPerWave '{cell}' must be whole numbers ≥ 0 split by '/' (e.g. 40/70/110); set to none.");
+            return new int[0];
         }
 
         private static SkillData ImportPassive(BalanceImportRequest request, BalanceImportReport report,

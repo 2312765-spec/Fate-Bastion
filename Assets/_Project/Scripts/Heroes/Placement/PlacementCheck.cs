@@ -26,8 +26,11 @@ namespace FateBastion.Heroes
         /// <summary>Meteor aim mode is active (S7).</summary>
         public readonly bool AimingMeteor;
 
+        /// <summary>HeroData.maxPlaced: the hero's own limit, 0 = the rarity limit only.</summary>
+        public readonly int HeroLimit;
+
         public PlacementCheck(int gold, Rarity rarity, int placedOfThisHero, int totalPlaced, bool hitPlaceable,
-            bool areaFree, bool aimingMeteor)
+            bool areaFree, bool aimingMeteor, int heroLimit = 0)
         {
             Gold = gold;
             Rarity = rarity;
@@ -36,6 +39,7 @@ namespace FateBastion.Heroes
             HitPlaceable = hitPlaceable;
             AreaFree = areaFree;
             AimingMeteor = aimingMeteor;
+            HeroLimit = heroLimit;
         }
     }
 }

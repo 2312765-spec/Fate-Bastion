@@ -30,5 +30,8 @@ namespace FateBastion.Editor.Heroes
 
         [Tooltip("Projectile_* prefab for SkillRunner. Empty = keep the one on Hero_Base.")]
         public GameObject projectile;
+
+        [Tooltip("Render the icon in the first frame of the Idle clip instead of the bind pose (models whose bind pose is a T-pose).")]
+        public bool iconIdlePose;
     }
 }

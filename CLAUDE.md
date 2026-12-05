@@ -291,7 +291,7 @@ public enum GameState  { Loading, Preparing, InWave, Resting, Won, Lost }
 
 | File | Asset | Quy tắc |
 |---|---|---|
-| `heroes.csv` | `HeroData` tên `<id>` + `SkillData` tên `<id>_passive` | `id…range` → HeroData; `areaRadius` → passive.radius; `buffType ≠ None` → passive kind `Buff` với `buffValue`, `buffRadius`; `notes` → passive.`description` (dòng nội tại trong bảng thông tin tướng) |
+| `heroes.csv` | `HeroData` tên `<id>` + `SkillData` tên `<id>_passive` | `id…range` → HeroData; `areaRadius` → passive.radius; `buffType ≠ None` → passive kind `Buff` với `buffValue`, `buffRadius`; `notes` → passive.`description` (dòng nội tại trong bảng thông tin tướng); `goldPerWave` (`40/70/110`, trống = không) và `maxPlaced` (0 = theo độ hiếm) → HeroData |
 | `enemies.csv` | `EnemyData` tên `<id>` | 10 cột ghi thẳng |
 | `waves.csv` | `WaveData` tên `L<level>_W<wave>`; `LevelData` tên `level_<level>` | Mỗi loại quái có số lượng > 0 → 1 `SpawnGroup`, thứ tự normal → fast → armored → flying → boss; `startDelay` = thứ tự × 2 s; `interval` = `spawnInterval`; flying `pathIndex` = 1, còn lại 0; `isBossWave` = boss > 0; LevelData nhận 15 WaveData theo thứ tự |
 
@@ -307,7 +307,7 @@ public enum GameState  { Loading, Preparing, InWave, Resting, Won, Lost }
 | `EnemyData` | prefab | A (`Enemy_Base` + Variant của C) |
 
 - **Đường đi không nằm trong `LevelData`** (SO không tham chiếu được object trong scene): component `LevelPaths` (A viết, `Enemies/`) giữ `SplineContainer` đường chính (`pathIndex` 0) và đường bay (`pathIndex` 1); C đặt nó trong prefab map và kéo Spline vào (S2).
-- Tiêu chí: import ra đúng 9 HeroData, 9 SkillData bị động, 5 EnemyData, 45 WaveData, 3 LevelData; chạy lần 2 không tạo thêm asset.
+- Tiêu chí: import ra đúng 10 HeroData, 10 SkillData bị động, 5 EnemyData, 45 WaveData, 3 LevelData; chạy lần 2 không tạo thêm asset.
 
 ---
 
@@ -319,7 +319,8 @@ public enum GameState  { Loading, Preparing, InWave, Resting, Won, Lost }
 | Quân số tối đa | 15 tướng; bán kính chiếm chỗ 0.8 m |
 | Nâng cấp | Cấp 2: 75% giá đặt, +40% ST, +10% tốc đánh, +10% tầm · Cấp 3: 150%, +100%, +20%, +15% (giá làm tròn xuống) |
 | Bán | hoàn `floor(goldSpent × 0.5)` (vd Epic cấp 2 → 306) |
-| Vàng | bắt đầu 300; quái thường +5, đặc biệt +10, boss +150; cuối wave 50 + 10 × n; bỏ qua chờ +50 |
+| Vàng | bắt đầu 300; quái thường +5, đặc biệt +10, boss +150; cuối wave 50 + 10 × n (+ `goldPerWave` của tướng trên sân); bỏ qua chờ +50 |
+| Thương nhân (`hero_thuong_nhan`) | Rare, Lôi, Support, ném xu (ST 4, 1 đòn/s, tầm 7.2 m); cuối mỗi wave +40 / 70 / 110 Vàng theo cấp; tối đa 3 trên sân (`maxPlaced`) |
 | Thành | 20 máu; thường −1, đặc biệt −2, boss −10; sao: ≥15 → 3★, ≥8 → 2★, còn sống → 1★ |
 | Màn | 15 wave; chuẩn bị 15 s; nghỉ 8 s; boss wave 5/10/15; đường chính ~90 m |
 | Quái | Thường 40 HP 2.5 m/s · Nhanh ×0.5 HP ×1.8 tốc độ · Giáp ×1.5 HP, giáp 50% · Bay ×0.8 HP, đường riêng · Boss ×15 HP, giáp/kháng 20%, gọi 3 Nhanh mỗi 12 s |
@@ -328,7 +329,7 @@ public enum GameState  { Loading, Preparing, InWave, Resting, Won, Lost }
 | Thiên thạch | tầm 20 m, nổ 4 m, rơi sau 0.8 s, hồi 45 s (thời gian game), True damage = 3 × máu quái Thường của wave hiện tại (đã nhân hpMultiplier) |
 | Ultimate (Legendary) | +5 Nộ mỗi lần ra đòn (không theo số quái trúng), 100 = đầy, kích hoạt tay (nút/R), tự ngắm điểm đông quái nhất |
 | Gacha | x1 = 100 Ngọc, x10 = 900 (≥ 1 Epic+); pity 25 (lượt 25 chắc Legendary); ghép 3 bản thừa cùng độ hiếm → 1 ngẫu nhiên bậc kế; luôn giữ ≥ 1 bản mỗi tướng |
-| Người chơi mới | 1.000 Ngọc + 5 tướng: hero_cung_thu, hero_phu_thuy_lua, hero_linh_bang, hero_tu_si, hero_nguoi_tuyet (đã nằm trong `ownedEver`) |
+| Người chơi mới | 1.000 Ngọc + 6 tướng: hero_cung_thu, hero_phu_thuy_lua, hero_linh_bang, hero_tu_si, hero_nguoi_tuyet, hero_thuong_nhan (đã nằm trong `ownedEver`); deck mặc định vẫn 5 tướng đầu |
 | Ngọc thưởng | lần đầu qua màn +300; mỗi sao mới +50; Vô tận +10 mỗi 5 wave; lần đầu sở hữu tướng +50 |
 | Tốc độ | ×1 / ×2 |
 

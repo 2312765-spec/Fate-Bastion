@@ -335,7 +335,7 @@ namespace FateBastion.UI
             {
                 if (!_deck.IsValidSlot(i)) continue;
                 DeckSlot slot = _deck[i];
-                _slots[i].SetCount(slot.PlacedCount, rules.MaxPerHeroOf(slot.HeroData.rarity));
+                _slots[i].SetCount(slot.PlacedCount, rules.MaxPerHeroOf(slot.HeroData));
                 _slots[i].SetAvailable(_deck.CheckEconomy(rules, i, _wallet.Gold) == PlacementError.None);
                 _slots[i].SetSelected(_placement.PreviewSlot == i);
             }

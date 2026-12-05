@@ -13,7 +13,7 @@ namespace FateBastion.Meta
         [Tooltip("Hero ids owned from the start (1 copy each).")]
         [SerializeField] private List<string> _starterHeroes = new List<string>
         {
-            "hero_cung_thu", "hero_phu_thuy_lua", "hero_linh_bang", "hero_tu_si", "hero_nguoi_tuyet"
+            "hero_cung_thu", "hero_phu_thuy_lua", "hero_linh_bang", "hero_tu_si", "hero_nguoi_tuyet", "hero_thuong_nhan"
         };
 
         [SerializeField, Min(0)] private int _startingGems = 1000;

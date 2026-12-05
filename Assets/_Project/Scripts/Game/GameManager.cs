@@ -256,7 +256,8 @@ namespace FateBastion.Game
 
         private void HandleWaveCleared(int wave)
         {
-            Wallet.Add(MatchEconomy.WaveClearGold(_economy, wave));
+            // Base wave gold plus the goldPerWave of heroes on the field (Thương nhân, S5).
+            Wallet.Add(MatchEconomy.WaveClearGold(_economy, wave) + HeroEconomy.WaveGold(_heroPool.Active));
             GameEvents.RaiseWaveCleared(wave);
         }
 

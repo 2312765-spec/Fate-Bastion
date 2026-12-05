@@ -34,6 +34,8 @@ MonoBehaviour:
     rarity: 1
   - heroId: hero_phap_su_sam
     rarity: 1
+  - heroId: hero_thuong_nhan
+    rarity: 1
   - heroId: hero_chien_binh_sam
     rarity: 2
   - heroId: hero_thanh_nu
