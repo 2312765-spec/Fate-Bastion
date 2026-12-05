@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: FateBastion.Skills::FateBastion.Skills.SkillData
   id: hero_chien_binh_sam_passive
   displayName: "Chi\u1EBFn binh S\u1EA5m"
+  description: "C\u1EADn chi\u1EBFn; m\u1ED7i \u0111\xF2n th\u1EE9 3 \xD72; \u01B0u
+    ti\xEAn boss"
   icon: {fileID: 0}
   kind: 0
   aimMode: 0

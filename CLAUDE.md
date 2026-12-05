@@ -291,7 +291,7 @@ public enum GameState  { Loading, Preparing, InWave, Resting, Won, Lost }
 
 | File | Asset | Quy tắc |
 |---|---|---|
-| `heroes.csv` | `HeroData` tên `<id>` + `SkillData` tên `<id>_passive` | `id…range` → HeroData; `areaRadius` → passive.radius; `buffType ≠ None` → passive kind `Buff` với `buffValue`, `buffRadius`; `notes` bỏ qua |
+| `heroes.csv` | `HeroData` tên `<id>` + `SkillData` tên `<id>_passive` | `id…range` → HeroData; `areaRadius` → passive.radius; `buffType ≠ None` → passive kind `Buff` với `buffValue`, `buffRadius`; `notes` → passive.`description` (dòng nội tại trong bảng thông tin tướng) |
 | `enemies.csv` | `EnemyData` tên `<id>` | 10 cột ghi thẳng |
 | `waves.csv` | `WaveData` tên `L<level>_W<wave>`; `LevelData` tên `level_<level>` | Mỗi loại quái có số lượng > 0 → 1 `SpawnGroup`, thứ tự normal → fast → armored → flying → boss; `startDelay` = thứ tự × 2 s; `interval` = `spawnInterval`; flying `pathIndex` = 1, còn lại 0; `isBossWave` = boss > 0; LevelData nhận 15 WaveData theo thứ tự |
 

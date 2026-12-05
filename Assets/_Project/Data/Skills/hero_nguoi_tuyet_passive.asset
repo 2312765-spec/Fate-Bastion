@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: FateBastion.Skills::FateBastion.Skills.SkillData
   id: hero_nguoi_tuyet_passive
   displayName: "Ng\u01B0\u1EDDi Tuy\u1EBFt"
+  description: "V\xF9ng tuy\u1EBFt quanh m\xECnh, l\xE0m ch\u1EADm li\xEAn t\u1EE5c"
   icon: {fileID: 0}
   kind: 2
   aimMode: 0

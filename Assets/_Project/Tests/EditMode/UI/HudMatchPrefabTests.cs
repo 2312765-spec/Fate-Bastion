@@ -29,6 +29,7 @@ namespace FateBastion.Tests.EditMode.UI
             "Top/WavePanel/CastleBar/CastleText",
             "HeroInfoPanel/Content/Header/NameLevelText",
             "HeroInfoPanel/Content/Header/TagsText",
+            "HeroInfoPanel/Content/" + HudLayoutBuilder.PassiveTextName,
             StatsPath + "DamageRow/Value", StatsPath + "DamageRow/Next",
             StatsPath + "AttackSpeedRow/Value", StatsPath + "AttackSpeedRow/Next",
             StatsPath + "RangeRow/Value", StatsPath + "RangeRow/Next",

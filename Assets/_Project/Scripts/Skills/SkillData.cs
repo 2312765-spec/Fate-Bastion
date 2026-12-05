@@ -15,6 +15,9 @@ namespace FateBastion.Skills
         public string id;
         public string displayName;
 
+        [Tooltip("Text of the hero info panel. Passive: the notes column of heroes.csv (importer). Ultimate: set by hand.")]
+        [TextArea(2, 4)] public string description;
+
         [Tooltip("Assigned by hand; the importer never overwrites it.")]
         public Sprite icon;
 

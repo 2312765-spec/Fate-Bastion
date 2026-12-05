@@ -9,7 +9,8 @@ namespace FateBastion.Editor.Import
     /// <summary>
     /// heroes.csv to HeroData "&lt;id&gt;" plus the passive SkillData "&lt;id&gt;_passive" (S0 mapping table).
     /// Columns id..range go to HeroData; areaRadius becomes passive.radius; buffType other than None makes the
-    /// passive a Buff with buffValue and buffRadius. notes and calc_* columns are ignored.
+    /// passive a Buff with buffValue and buffRadius; notes becomes passive.description (hero info panel). calc_* columns
+    /// are ignored.
     /// </summary>
     public static class HeroCsvImporter
     {
@@ -58,8 +59,11 @@ namespace FateBastion.Editor.Import
                     continue;
                 }
 
+                // Optional: the skill text shown in the hero info panel (S10).
+                string notes = row.TryGetString("notes", out string n) ? n.Trim() : string.Empty;
+
                 SkillData passive = ImportPassive(request, report, id, displayName, damageType, attackType,
-                    areaRadius, buffType, buffValue, buffRadius);
+                    areaRadius, buffType, buffValue, buffRadius, notes);
 
                 var hero = AssetFolderUtility.LoadOrCreate<HeroData>(request.HeroesFolder, id, out bool created);
                 hero.id = id;
@@ -95,13 +99,14 @@ namespace FateBastion.Editor.Import
 
         private static SkillData ImportPassive(BalanceImportRequest request, BalanceImportReport report,
             string heroId, string heroName, DamageType damageType, AttackType attackType,
-            float areaRadius, BuffType buffType, float buffValue, float buffRadius)
+            float areaRadius, BuffType buffType, float buffValue, float buffRadius, string notes)
         {
             string assetName = heroId + PassiveSuffix;
             var passive = AssetFolderUtility.LoadOrCreate<SkillData>(request.SkillsFolder, assetName, out bool created);
 
             passive.id = assetName;
             passive.displayName = heroName;
+            passive.description = notes;
             passive.damageType = damageType;
             passive.aimMode = AimMode.Auto;
             passive.radius = areaRadius;

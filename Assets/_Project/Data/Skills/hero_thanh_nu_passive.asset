@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: FateBastion.Skills::FateBastion.Skills.SkillData
   id: hero_thanh_nu_passive
   displayName: "Th\xE1nh N\u1EEF"
+  description: "Buff t\u1ED1c \u0111\xE1nh t\u01B0\u1EDBng trong 5 m"
   icon: {fileID: 0}
   kind: 6
   aimMode: 0
