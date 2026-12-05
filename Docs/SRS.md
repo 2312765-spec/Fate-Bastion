@@ -399,7 +399,7 @@ Không có (offline).
 | Quân số tối đa / bán kính chiếm chỗ | 15 tướng / 0.8 m |
 | Nâng cấp | Cấp 2: 75% giá, +40% ST, +10% tốc đánh, +10% tầm · Cấp 3: 150%, +100%, +20%, +15% (làm tròn xuống) |
 | Bán | hoàn `floor(goldSpent × 0.5)` |
-| Vàng | bắt đầu 300; quái thường +5, đặc biệt +10, boss +150; cuối wave 50 + 10×n; bỏ qua +50 |
+| Vàng | bắt đầu 300; quái thường +5, đặc biệt +10, boss +150; cuối wave 50 + 10×n (+ Thương nhân 40/70/110 mỗi con trên sân, tối đa 3); bỏ qua +50 |
 | Thành | 20 máu; thường −1, đặc biệt −2, boss −10; sao ≥15/≥8/còn sống |
 | Màn | 15 wave; chuẩn bị 15 s; nghỉ 8 s; boss wave 5/10/15; đường chính ~130 m (đường bay ~100 m) |
 | Quái | Thường 40 HP 2.5 m/s · Nhanh ×0.5 HP ×1.8 tốc · Giáp ×1.5 HP, giáp 50% · Bay ×0.8 HP đường riêng · Boss ×15 HP, giáp/kháng 20%, 3 Nhanh/12 s |
@@ -408,7 +408,7 @@ Không có (offline).
 | Thiên thạch | tầm 20 m, nổ 4 m, rơi 0.8 s, hồi 45 s, True = 3 × HP Thường wave hiện tại |
 | Ultimate (Legendary) | +5 Nộ mỗi đòn, 100 = đầy, kích hoạt tay |
 | Gacha | x1 = 100 Ngọc, x10 = 900 (≥ 1 Epic+); pity 25; ghép 3 → 1 bậc kế |
-| Người chơi mới | 1.000 Ngọc + 5 tướng khởi đầu (đã trong `ownedEver`) |
+| Người chơi mới | 1.000 Ngọc + 6 tướng khởi đầu, có Thương nhân (đã trong `ownedEver`) |
 | Ngọc thưởng | lần đầu qua màn +300; sao mới +50; Vô tận +10/5 wave; tướng mới +50 |
 
 ### 4.4 Lịch sử phiên bản

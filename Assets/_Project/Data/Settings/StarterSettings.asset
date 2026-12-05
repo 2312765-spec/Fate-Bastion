@@ -18,6 +18,7 @@ MonoBehaviour:
   - hero_linh_bang
   - hero_tu_si
   - hero_nguoi_tuyet
+  - hero_thuong_nhan
   _startingGems: 1000
   _defaultDeck:
   - hero_cung_thu

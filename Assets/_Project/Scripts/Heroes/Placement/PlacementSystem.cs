@@ -205,7 +205,7 @@ namespace FateBastion.Heroes
 
         private PlacementCheck BuildCheck(DeckSlot slot, in PlacementProbeResult probe) =>
             new PlacementCheck(_wallet.Gold, slot.HeroData.rarity, slot.PlacedCount, _deck.TotalPlaced, probe.HitPlaceable,
-                probe.AreaFree, IsAimingMeteor != null && IsAimingMeteor());
+                probe.AreaFree, IsAimingMeteor != null && IsAimingMeteor(), slot.HeroData.maxPlaced);
 
         /// <summary>
         /// Places the previewed hero under the mouse. Every check runs again here (never the last frame's result),
@@ -237,7 +237,8 @@ namespace FateBastion.Heroes
             _deck.RecordPlaced(slotIndex);
             HeroEvents.RaiseHeroPlaced(InfoOf(hero, cost));
 
-            if (!PlacementValidator.CanPlaceAnother(_rules, _wallet.Gold, data.rarity, slot.PlacedCount, _deck.TotalPlaced))
+            if (!PlacementValidator.CanPlaceAnother(_rules, _wallet.Gold, data.rarity, slot.PlacedCount, _deck.TotalPlaced,
+                    data.maxPlaced))
             {
                 ExitPreview();
             }

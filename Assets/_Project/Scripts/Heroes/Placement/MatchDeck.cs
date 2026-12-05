@@ -72,7 +72,8 @@ namespace FateBastion.Heroes
         {
             if (!IsValidSlot(slot)) throw new ArgumentOutOfRangeException(nameof(slot), slot, "Empty or unknown deck slot.");
             DeckSlot deckSlot = _slots[slot];
-            return PlacementValidator.ValidateEconomy(rules, gold, deckSlot.HeroData.rarity, deckSlot.PlacedCount, TotalPlaced);
+            return PlacementValidator.ValidateEconomy(rules, gold, deckSlot.HeroData.rarity, deckSlot.PlacedCount, TotalPlaced,
+                deckSlot.HeroData.maxPlaced);
         }
 
         public void RecordPlaced(int slot)

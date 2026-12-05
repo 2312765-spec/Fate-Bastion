@@ -38,6 +38,7 @@ namespace FateBastion.Editor.Heroes
                 RenderTextureFormat.ARGB32, 24) { sRGB = true });
             var pixels = new Texture2D(settings.size, settings.size, TextureFormat.RGBA32, false);
             var rendered = new List<HeroData>();
+            HeroArtCatalog catalog = AssetDatabase.LoadAssetAtPath<HeroArtCatalog>(HeroVariantBuilder.CatalogPath);
             try
             {
                 camera.targetTexture = rt;
@@ -51,7 +52,9 @@ namespace FateBastion.Editor.Heroes
                         continue;
                     }
 
-                    File.WriteAllBytes(GetIconAssetPath(hero.id), RenderPng(scene, camera, rt, pixels, hero.prefab, settings));
+                    HeroArtEntry art = catalog != null ? catalog.Find(hero.id) : null;
+                    bool idlePose = art != null && art.iconIdlePose;
+                    File.WriteAllBytes(GetIconAssetPath(hero.id), RenderPng(scene, camera, rt, pixels, hero.prefab, settings, idlePose));
                     rendered.Add(hero);
                 }
             }
@@ -124,11 +127,13 @@ namespace FateBastion.Editor.Heroes
         }
 
         // ASSUMPTION: the model is rendered in its default (bind) pose; Spec S0b does not ask for an Idle frame.
+        // Exception: HeroArtEntry.iconIdlePose (a T-pose bind pose, e.g. the Thương nhân placeholder) uses Idle frame 0.
         private static byte[] RenderPng(Scene scene, Camera camera, RenderTexture rt, Texture2D pixels, GameObject prefab,
-            HeroIconSettings settings)
+            HeroIconSettings settings, bool idlePose)
         {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
             RenderTexture previousActive = RenderTexture.active;
+            bool sampling = idlePose && PoseAtIdle(instance);
             try
             {
                 float distance = FrameCamera(camera, instance, settings, out Vector3 target);
@@ -154,8 +159,39 @@ namespace FateBastion.Editor.Heroes
             finally
             {
                 RenderTexture.active = previousActive;
+                if (sampling) AnimationMode.StopAnimationMode();
                 Object.DestroyImmediate(instance);
             }
+        }
+
+        /// <summary>Samples frame 0 of the hero's Idle clip (Humanoid-aware); false when there is none.</summary>
+        private static bool PoseAtIdle(GameObject instance)
+        {
+            Animator animator = instance.GetComponentInChildren<Animator>();
+            RuntimeAnimatorController controller = animator != null ? animator.runtimeAnimatorController : null;
+            if (controller == null) return false;
+
+            AnimationClip idle = null;
+            foreach (AnimationClip clip in controller.animationClips)
+            {
+                if (clip != null && clip.name.EndsWith("Idle"))
+                {
+                    idle = clip;
+                    break;
+                }
+            }
+
+            if (idle == null)
+            {
+                Debug.LogWarning($"[Render Hero Icons] {instance.name}: no Idle clip; rendered in the bind pose.");
+                return false;
+            }
+
+            AnimationMode.StartAnimationMode();
+            AnimationMode.BeginSampling();
+            AnimationMode.SampleAnimationClip(animator.gameObject, idle, 0f);
+            AnimationMode.EndSampling();
+            return true;
         }
 
         // Technical constants: refine passes after the first render, and the alpha that counts as part of the hero

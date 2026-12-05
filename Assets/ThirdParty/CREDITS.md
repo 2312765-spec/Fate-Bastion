@@ -2,7 +2,7 @@ Danh sach asset ben thu ba su dung trong du an (ten, nguon, giay phep).
 
 | Asset | Tac gia | Nguon | Giay phep | Dung cho | Thu muc |
 |---|---|---|---|---|---|
-| RPG Character Pack (Nov 2020) | Quaternius | https://quaternius.com/packs/rpgcharacters.html | CC0 1.0 | Trieu Hoi Su: `Wizard.fbx` + `Wizard_Texture.png`, `Wizard_Staff_Texture.png` (C-08; bo cube mac dinh, rut gon ten clip – `Quaternius/Source~/build/process_summoner.py`) | `Quaternius/Characters/RPGCharacters/` |
+| RPG Character Pack (Nov 2020) | Quaternius | https://quaternius.com/packs/rpgcharacters.html | CC0 1.0 | Trieu Hoi Su: `Wizard.fbx` + `Wizard_Texture.png`, `Wizard_Staff_Texture.png` (C-08; bo cube mac dinh, rut gon ten clip – `Quaternius/Source~/build/process_summoner.py`); Thuong nhan (model tam): `Rogue.fbx` ban Humanoid + `Rogue_Texture.png`, `Rogue_Dagger_Texture.png` (`Quaternius/Source~/build/process_merchant.py`) | `Quaternius/Characters/RPGCharacters/` |
 | Ultimate Modular Men Pack | Quaternius | https://quaternius.com/packs/ultimatemodularcharacters.html | CC0 1.0 | Tuong nguoi (them bien the), than Long Vuong | `Quaternius/Characters/ModularMen/` |
 | Ultimate Monsters | Quaternius | https://quaternius.com/packs/ultimatemonsters.html | CC0 1.0 | 5 loai quai (C-08): Orc (Thuong), Ninja (Nhanh), Orc_Skull (Giap), Dragon (Bay), Demon (Boss) + `Atlas_Monsters.png`; da giam con ~3000 tam giac, giu rig va clip (`Quaternius/Source~/build/process_monsters.py`) | `Quaternius/Creatures/UltimateMonsters/` |
 | Nature Kit (2.1) | Kenney | https://kenney.nl/assets/nature-kit | CC0 1.0 | Map that (C-17): cay, da, co, hoa, nam, go, la sen quanh nuoc; chi chep 46 FBX dung trong `Tools > Map > Dress Map_Level1` (kem `License.txt`) | `Kenney/NatureKit/` |

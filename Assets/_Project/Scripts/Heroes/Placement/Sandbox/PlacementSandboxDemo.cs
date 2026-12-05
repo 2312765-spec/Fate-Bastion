@@ -77,7 +77,7 @@ namespace FateBastion.Heroes.Sandbox
                 DeckSlot slot = _matchDeck[i];
                 if (slot.IsEmpty) continue;
                 int cost = HeroEconomy.PlaceCost(_placement.Rules, slot.HeroData.rarity);
-                if (GUILayout.Button($"{i + 1}. {slot.HeroData.id} ({slot.HeroData.rarity}) {cost}g · {slot.PlacedCount}/{_placement.Rules.MaxPerHeroOf(slot.HeroData.rarity)}"))
+                if (GUILayout.Button($"{i + 1}. {slot.HeroData.id} ({slot.HeroData.rarity}) {cost}g · {slot.PlacedCount}/{_placement.Rules.MaxPerHeroOf(slot.HeroData)}"))
                 {
                     _placement.EnterPreview(i);
                 }
