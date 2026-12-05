@@ -70,7 +70,7 @@ namespace FateBastion.Tests.EditMode.S0
         }
 
         [Test]
-        public void Import_SampleCsv_Creates9Heroes9PassiveSkills5Enemies45Waves3Levels()
+        public void Import_SampleCsv_Creates10Heroes10PassiveSkills5Enemies45Waves3Levels()
         {
             BalanceImportRequest request = RealCsvRequest();
             AssertCsvFilesExist(request);
@@ -78,14 +78,14 @@ namespace FateBastion.Tests.EditMode.S0
             BalanceImportReport report = BalanceImporter.Import(request);
 
             Assert.IsFalse(report.HasErrors, "Import reported errors:\n" + report.ToSummary());
-            Assert.AreEqual(9, report.HeroTotal, "HeroData count");
-            Assert.AreEqual(9, report.SkillTotal, "passive SkillData count");
+            Assert.AreEqual(10, report.HeroTotal, "HeroData count");
+            Assert.AreEqual(10, report.SkillTotal, "passive SkillData count");
             Assert.AreEqual(5, report.EnemyTotal, "EnemyData count");
             Assert.AreEqual(45, report.WaveTotal, "WaveData count");
             Assert.AreEqual(3, report.LevelTotal, "LevelData count");
 
-            Assert.AreEqual(9, AssetFolderUtility.FindAssetNames<HeroData>(request.HeroesFolder).Length);
-            Assert.AreEqual(9, AssetFolderUtility.FindAssetNames<SkillData>(request.SkillsFolder).Length);
+            Assert.AreEqual(10, AssetFolderUtility.FindAssetNames<HeroData>(request.HeroesFolder).Length);
+            Assert.AreEqual(10, AssetFolderUtility.FindAssetNames<SkillData>(request.SkillsFolder).Length);
             Assert.AreEqual(5, AssetFolderUtility.FindAssetNames<EnemyData>(request.EnemiesFolder).Length);
             Assert.AreEqual(45, AssetFolderUtility.FindAssetNames<WaveData>(request.WavesFolder).Length);
             Assert.AreEqual(3, AssetFolderUtility.FindAssetNames<LevelData>(request.LevelsFolder).Length);
@@ -108,8 +108,8 @@ namespace FateBastion.Tests.EditMode.S0
             Assert.AreEqual(0, second.LevelsCreated, "no new LevelData on the second run");
             Assert.AreEqual(0, second.Warnings.Count, "no orphan warnings:\n" + second.ToSummary());
 
-            Assert.AreEqual(9, AssetFolderUtility.FindAssetNames<HeroData>(request.HeroesFolder).Length);
-            Assert.AreEqual(9, AssetFolderUtility.FindAssetNames<SkillData>(request.SkillsFolder).Length);
+            Assert.AreEqual(10, AssetFolderUtility.FindAssetNames<HeroData>(request.HeroesFolder).Length);
+            Assert.AreEqual(10, AssetFolderUtility.FindAssetNames<SkillData>(request.SkillsFolder).Length);
             Assert.AreEqual(5, AssetFolderUtility.FindAssetNames<EnemyData>(request.EnemiesFolder).Length);
             Assert.AreEqual(45, AssetFolderUtility.FindAssetNames<WaveData>(request.WavesFolder).Length);
             Assert.AreEqual(3, AssetFolderUtility.FindAssetNames<LevelData>(request.LevelsFolder).Length);
@@ -172,6 +172,39 @@ namespace FateBastion.Tests.EditMode.S0
             Assert.AreEqual(PassiveTrigger.OnEveryHit, passive.trigger);
             Assert.AreEqual(1, passive.nthHit);
             Assert.AreEqual(1f, passive.damageMultiplier, 0.001f);
+        }
+
+        [Test]
+        public void ImportHeroes_ThuongNhan_ReadsGoldPerWaveAndMaxPlaced()
+        {
+            BalanceImportRequest request = RealCsvRequest();
+            BalanceImporter.Import(request);
+
+            var merchant = Load<HeroData>(request.HeroesFolder, "hero_thuong_nhan");
+            Assert.IsNotNull(merchant);
+            Assert.AreEqual(Rarity.Rare, merchant.rarity);
+            CollectionAssert.AreEqual(new[] { 40, 70, 110 }, merchant.goldPerWave);
+            Assert.AreEqual(3, merchant.maxPlaced);
+
+            var archer = Load<HeroData>(request.HeroesFolder, "hero_cung_thu");
+            Assert.AreEqual(0, archer.goldPerWave.Length, "empty goldPerWave cell = no gold");
+            Assert.AreEqual(0, archer.maxPlaced, "0 = rarity limit");
+        }
+
+        [TestCase("40/70/110", new[] { 40, 70, 110 })]
+        [TestCase(" 25 / 40 ", new[] { 25, 40 })]
+        [TestCase("", new int[0])]
+        [TestCase("0", new int[0])]
+        public void ParseGoldPerWave_ValidCell_ReturnsValuesPerLevel(string cell, int[] expected)
+        {
+            CollectionAssert.AreEqual(expected, HeroCsvImporter.ParseGoldPerWave(cell));
+        }
+
+        [TestCase("40/abc")]
+        [TestCase("-5")]
+        public void ParseGoldPerWave_InvalidCell_ReturnsNull(string cell)
+        {
+            Assert.IsNull(HeroCsvImporter.ParseGoldPerWave(cell));
         }
 
         [Test]

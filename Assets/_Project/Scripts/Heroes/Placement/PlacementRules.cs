@@ -35,6 +35,16 @@ namespace FateBastion.Heroes
 
         public int MaxPerHeroOf(Rarity rarity) => _maxPerHero[(int)rarity];
 
+        /// <summary>
+        /// Rarity limit, lowered by the hero's own limit when it has one (<paramref name="heroLimit"/> &gt; 0, e.g.
+        /// HeroData.maxPlaced of the Thương nhân); a hero limit never raises the rarity limit.
+        /// </summary>
+        public int MaxPerHeroOf(Rarity rarity, int heroLimit) =>
+            heroLimit > 0 ? Mathf.Min(heroLimit, MaxPerHeroOf(rarity)) : MaxPerHeroOf(rarity);
+
+        /// <summary>Max copies of <paramref name="hero"/> on the field (rarity limit and HeroData.maxPlaced).</summary>
+        public int MaxPerHeroOf(HeroData hero) => MaxPerHeroOf(hero.rarity, hero.maxPlaced);
+
         /// <summary>For tests and tools; in the game the values come from the asset.</summary>
         public void Configure(int[] placeCost, int[] maxPerHero, int maxHeroes, float occupancyRadius, float refundRate)
         {

@@ -5,7 +5,7 @@ using FateBastion.Skills;
 namespace FateBastion.Heroes
 {
     /// <summary>
-    /// Static data of one hero. Fields id..range are written by Tools > Import Balance CSV from heroes.csv
+    /// Static data of one hero. Fields id..range, goldPerWave and maxPlaced are written by Tools > Import Balance CSV from heroes.csv
     /// and keep the CSV column names so the importer maps them one to one. Do not edit them by hand (S0).
     /// </summary>
     [CreateAssetMenu(menuName = "Fate Bastion/Hero", fileName = "hero_")]
@@ -27,6 +27,13 @@ namespace FateBastion.Heroes
 
         [Tooltip("Attack range in metres, measured on the horizontal XZ plane.")]
         public float range;
+
+        [Tooltip("Gold paid at the end of every wave while this hero is on the field, by level (index 0 = level 1). " +
+                 "Empty = none. CSV column goldPerWave, e.g. \"40/70/110\" (Thương nhân).")]
+        public int[] goldPerWave = new int[0];
+
+        [Tooltip("Max copies of this hero on the field; 0 = the rarity limit of PlacementRules. CSV column maxPlaced.")]
+        [Min(0)] public int maxPlaced;
 
         [Header("Assigned by hand; the importer never overwrites these")]
         public Sprite icon;

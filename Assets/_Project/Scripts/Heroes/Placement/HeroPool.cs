@@ -72,7 +72,7 @@ namespace FateBastion.Heroes
                 if (data == null) continue;
 
                 _created.TryGetValue(data, out int created);
-                int target = rules.MaxPerHeroOf(data.rarity);
+                int target = rules.MaxPerHeroOf(data);
                 for (int n = created; n < target; n++)
                 {
                     HeroLevel hero = Create(data);
