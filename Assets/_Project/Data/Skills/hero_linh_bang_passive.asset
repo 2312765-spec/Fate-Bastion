@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: FateBastion.Skills::FateBastion.Skills.SkillData
   id: hero_linh_bang_passive
   displayName: "L\xEDnh B\u0103ng"
-  description: "N\xE9m b\u0103ng l\xE0m ch\u1EADm 30%"
+  description: "N\xE9m b\u0103ng l\xE0m ch\u1EADm 30% trong 2 gi\xE2y (boss gi\u1EA3m
+    m\u1ED9t n\u1EEDa)"
   icon: {fileID: 0}
   kind: 1
   aimMode: 0

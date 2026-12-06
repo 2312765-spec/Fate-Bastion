@@ -24,6 +24,9 @@ namespace FateBastion.Combat
 
         public bool IsFlying => _flight.IsFlying;
 
+        /// <summary>Damage of the current flight (before resist); valid inside <see cref="HitTarget"/> handlers.</summary>
+        public DamageInfo Damage => _damage;
+
         /// <summary>Result of the last finished flight: true when damage was applied.</summary>
         public bool LastFlightHitTarget { get; private set; }
 

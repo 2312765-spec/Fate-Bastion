@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: FateBastion.Skills::FateBastion.Skills.SkillData
   id: hero_cung_thu_passive
   displayName: "Cung th\u1EE7 L\xE0ng"
-  description: "M\u0169i t\xEAn, s\xE9t n\u1EA3y 2 qu\xE1i theo h\u1EC7 L\xF4i; \u01B0u
-    ti\xEAn boss"
+  description: "B\u1EAFn t\xEAn; s\xE9t n\u1EA3y sang 2 qu\xE1i trong 3 m, m\u1ED7i
+    l\u1EA7n \u221230%; \u01B0u ti\xEAn boss"
   icon: {fileID: 0}
   kind: 1
   aimMode: 0
