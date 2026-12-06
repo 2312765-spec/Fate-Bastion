@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: FateBastion.Skills::FateBastion.Skills.SkillData
   id: hero_phu_thuy_lua_passive
   displayName: "Ph\xF9 th\u1EE7y L\u1EEDa"
-  description: "C\u1EA7u l\u1EEDa n\u1ED5 v\xF9ng"
+  description: "C\u1EA7u l\u1EEDa n\u1ED5 v\xF9ng 2 m, g\xE2y B\u1ECFng 20% s\xE1t
+    th\u01B0\u01A1ng m\u1ED7i gi\xE2y trong 3 gi\xE2y"
   icon: {fileID: 0}
   kind: 2
   aimMode: 0

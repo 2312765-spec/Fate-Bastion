@@ -58,6 +58,9 @@ namespace FateBastion.Enemies
         /// <summary>Enemies on the field (read only; never modify). Queued enemies are not in this list.</summary>
         public IReadOnlyList<EnemyController> ActiveEnemies => _active ?? EmptyList;
 
+        /// <summary>Combat tuning shared with the heroes (Lightning chain count, radius and falloff).</summary>
+        public CombatSettings CombatSettings => _combatSettings;
+
         /// <summary>Enemies waiting for a free slot because the cap was reached.</summary>
         public int QueuedCount => _queue != null ? _queue.Count : 0;
 

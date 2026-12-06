@@ -15,7 +15,8 @@ MonoBehaviour:
   id: hero_long_vuong_passive
   displayName: "Long V\u01B0\u01A1ng"
   description: "Th\u1EDF l\u1EEDa h\xECnh n\xF3n; Ultimate R\u1ED3ng Thi\xEAng Gi\xE1ng
-    Th\u1EBF (+5 N\u1ED9 m\u1ED7i \u0111\xF2n)"
+    Th\u1EBF: +5 N\u1ED9 m\u1ED7i \u0111\xF2n, \u0111\u1EA7y 100 N\u1ED9 th\xEC b\u1EA5m
+    R"
   icon: {fileID: 0}
   kind: 3
   aimMode: 0

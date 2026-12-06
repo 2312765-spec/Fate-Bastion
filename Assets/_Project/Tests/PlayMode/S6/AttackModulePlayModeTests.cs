@@ -260,6 +260,98 @@ namespace FateBastion.Tests.PlayMode.S6
             Assert.AreEqual(100f, behind.CurrentHP, 1e-5f);
         }
 
+        // Lightning chain (S1/R07): CombatSettings defaults are 2 jumps, 3 m, -30% per jump. Damage 15 → 15, 10.5 → 10,
+        // 7.35 → 7 after DamageCalculator rounds down.
+        [Test]
+        public void ExecuteBasicAttack_LightningMelee_ChainsTwoJumpsWithFalloff()
+        {
+            _heroData.element = Element.Lightning;
+            _heroObject.transform.position = Vector3.zero;
+            SpawnEnemies(4);
+            EnemyController first = _rig.Manager.ActiveEnemies[0];
+            EnemyController near = _rig.Manager.ActiveEnemies[1];
+            EnemyController next = _rig.Manager.ActiveEnemies[2];
+            EnemyController far = _rig.Manager.ActiveEnemies[3];
+            first.transform.position = new Vector3(0f, 0f, 1f);
+            near.transform.position = new Vector3(2f, 0f, 1f);   // 2 m from first
+            next.transform.position = new Vector3(4f, 0f, 1f);   // 2 m from near, 4 m from first: reached by the second jump
+            far.transform.position = new Vector3(10f, 0f, 1f);
+
+            Assert.IsTrue(_heroObject.GetComponent<SkillRunner>().ExecuteBasicAttack(first));
+
+            Assert.AreEqual(85f, first.CurrentHP, 1e-5f);
+            Assert.AreEqual(90f, near.CurrentHP, 1e-5f);
+            Assert.AreEqual(93f, next.CurrentHP, 1e-5f);
+            Assert.AreEqual(100f, far.CurrentHP, 1e-5f, "Only two jumps, each within 3 m of the last enemy hit.");
+        }
+
+        [Test]
+        public void ExecuteBasicAttack_FireMelee_DoesNotChain()
+        {
+            _heroData.element = Element.Fire;
+            _heroObject.transform.position = Vector3.zero;
+            SpawnEnemies(2);
+            EnemyController first = _rig.Manager.ActiveEnemies[0];
+            EnemyController near = _rig.Manager.ActiveEnemies[1];
+            first.transform.position = new Vector3(0f, 0f, 1f);
+            near.transform.position = new Vector3(1f, 0f, 1f);
+
+            Assert.IsTrue(_heroObject.GetComponent<SkillRunner>().ExecuteBasicAttack(first));
+
+            Assert.AreEqual(85f, first.CurrentHP, 1e-5f);
+            Assert.AreEqual(100f, near.CurrentHP, 1e-5f);
+        }
+
+        [Test]
+        public void ExecuteBasicAttack_LightningArea_ChainsOnlyOntoEnemiesOutsideTheBlast()
+        {
+            _heroData.element = Element.Lightning;
+            _heroData.attackType = AttackType.Area;
+            _passive.kind = SkillKind.AreaAtPoint;
+            _passive.trigger = PassiveTrigger.OnEveryHit;
+            _passive.radius = 2f;
+            _heroObject.transform.position = Vector3.zero;
+            _hero.Init(_heroData);
+            SpawnEnemies(3);
+            EnemyController first = _rig.Manager.ActiveEnemies[0];
+            EnemyController inside = _rig.Manager.ActiveEnemies[1];
+            EnemyController outside = _rig.Manager.ActiveEnemies[2];
+            first.transform.position = new Vector3(0f, 0f, 1f);
+            inside.transform.position = new Vector3(1f, 0f, 1f);    // in the 2 m blast
+            outside.transform.position = new Vector3(2.8f, 0f, 1f); // outside the blast, within 3 m of first
+
+            Assert.IsTrue(_heroObject.GetComponent<SkillRunner>().ExecuteBasicAttack(first));
+
+            Assert.AreEqual(85f, first.CurrentHP, 1e-5f);
+            Assert.AreEqual(85f, inside.CurrentHP, 1e-5f, "An enemy the blast hit is not hit again by the chain.");
+            Assert.AreEqual(90f, outside.CurrentHP, 1e-5f);
+        }
+
+        [UnityTest]
+        public IEnumerator Update_LightningProjectile_ChainsWhenItLands()
+        {
+            _heroData.element = Element.Lightning;
+            _heroData.attackType = AttackType.Projectile;
+            _passive.kind = SkillKind.Projectile;
+            _passive.projectileSpeed = 1000f;
+            SpawnEnemies(3); // Same spawn point, so the other two are within the chain radius.
+            _hero.ResetState();
+            _hero.Init(_heroData);
+
+            float deadline = Time.time + 0.5f;
+            while (Time.time < deadline && _rig.Manager.ActiveEnemies[0].CurrentHP >= 100f
+                   && _rig.Manager.ActiveEnemies[1].CurrentHP >= 100f && _rig.Manager.ActiveEnemies[2].CurrentHP >= 100f)
+                yield return null;
+
+            var hp = new[]
+            {
+                _rig.Manager.ActiveEnemies[0].CurrentHP, _rig.Manager.ActiveEnemies[1].CurrentHP,
+                _rig.Manager.ActiveEnemies[2].CurrentHP,
+            };
+            System.Array.Sort(hp);
+            CollectionAssert.AreEqual(new[] { 85f, 90f, 93f }, hp);
+        }
+
         [Test]
         public void TryCast_AreaCooldown_ExpiresAfterScaledTimeAdvances()
         {

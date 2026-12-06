@@ -183,7 +183,7 @@ namespace FateBastion.Tests.EditMode.S0
             var merchant = Load<HeroData>(request.HeroesFolder, "hero_thuong_nhan");
             Assert.IsNotNull(merchant);
             Assert.AreEqual(Rarity.Rare, merchant.rarity);
-            CollectionAssert.AreEqual(new[] { 40, 70, 110 }, merchant.goldPerWave);
+            CollectionAssert.AreEqual(new[] { 52, 91, 143 }, merchant.goldPerWave);
             Assert.AreEqual(3, merchant.maxPlaced);
 
             var archer = Load<HeroData>(request.HeroesFolder, "hero_cung_thu");
@@ -238,10 +238,10 @@ namespace FateBastion.Tests.EditMode.S0
             BalanceImporter.Import(request);
 
             var passive = Load<SkillData>(request.SkillsFolder, "hero_phu_thuy_lua_passive");
-            Assert.AreEqual("Cầu lửa nổ vùng", passive.description);
+            Assert.AreEqual("Cầu lửa nổ vùng 2 m, gây Bỏng 20% sát thương mỗi giây trong 3 giây", passive.description);
             // Quoted cell with commas inside (CSV reader): kept whole.
             var archer = Load<SkillData>(request.SkillsFolder, "hero_cung_thu_passive");
-            StringAssert.StartsWith("Mũi tên, sét nảy 2 quái", archer.description);
+            StringAssert.StartsWith("Bắn tên; sét nảy sang 2 quái", archer.description);
         }
 
         [Test]

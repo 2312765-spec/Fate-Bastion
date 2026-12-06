@@ -22,7 +22,7 @@ MonoBehaviour:
   damage: 4
   attacksPerSecond: 1
   range: 7.2
-  goldPerWave: 28000000460000006e000000
+  goldPerWave: 340000005b0000008f000000
   maxPlaced: 3
   icon: {fileID: 21300000, guid: 7d907adf49ece624295c21c7d5e7c265, type: 3}
   prefab: {fileID: 3982734533764653349, guid: 20f1b8fc6e9c8fe4eab1f06799684c81, type: 3}

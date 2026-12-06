@@ -43,6 +43,13 @@ namespace FateBastion.Skills
         [SerializeField] private Projectile _projectilePrefab;
         [SerializeField, Min(1)] private int _projectilePrewarmCount = 8;
 
+        // Lightning chain scratch, shared by every runner: chains resolve one at a time on the main thread, so one set
+        // of buffers sized for the enemy cap (+1 slot for the first target) avoids per-hero arrays and per-hit garbage.
+        private static readonly EnemyController[] ChainEnemies = new EnemyController[MaxEnemiesPerField + 1];
+        private static readonly Vector3[] ChainPositions = new Vector3[MaxEnemiesPerField + 1];
+        private static readonly bool[] ChainAlive = new bool[MaxEnemiesPerField + 1];
+        private static int[] _chainResults = new int[2];
+
         private readonly List<Projectile> _ownedProjectiles = new List<Projectile>();
         private readonly Dictionary<SkillData, ObjectPool<ParticleSystem>> _skillVfxPools =
             new Dictionary<SkillData, ObjectPool<ParticleSystem>>();
@@ -792,12 +799,83 @@ namespace FateBastion.Skills
             return true;
         }
 
-        private void ApplyHit(EnemyController target, float multiplier, SkillData triggeredSkill, bool canHitFlying)
+        private void ApplyHit(EnemyController target, float multiplier, SkillData triggeredSkill, bool canHitFlying,
+            bool chain = false)
         {
             if (target == null || !target.IsAlive) return;
 
             var damage = CreateDamage(multiplier, triggeredSkill, canHitFlying, target.transform.position);
             target.TakeDamage(damage);
+            if (chain) ApplyLightningChain(target, damage, Vector3.zero, 0f);
+        }
+
+        /// <summary>
+        /// Area hits chain once, from the aimed target, and never onto enemies the blast already hit.
+        /// </summary>
+        private void ChainAfterArea(EnemyController target, Vector3 center, SkillData shape, SkillData skill, float multiplier)
+        {
+            if (target == null || _context.Element != Element.Lightning) return;
+            var damage = CreateDamage(multiplier, skill, true, target.transform.position);
+            ApplyLightningChain(target, damage, center, shape != null ? Mathf.Max(0f, shape.radius) : 0f);
+        }
+
+        private void HandleProjectileHit(Projectile projectile, IDamageable target)
+        {
+            if (target is EnemyController enemy) ApplyLightningChain(enemy, projectile.Damage, Vector3.zero, 0f);
+        }
+
+        /// <summary>
+        /// Lightning (S1): after a hit, jump to up to CombatSettings.ChainTargets more enemies within ChainRadius (XZ) of
+        /// the last one hit, each jump losing ChainFalloff of the damage, never hitting an enemy twice. Jumps are plain
+        /// hits: no status and no further chain. Enemies inside <paramref name="excludeRadius"/> of
+        /// <paramref name="excludeCenter"/> are skipped (already hit by an area blast); 0 = no exclusion.
+        /// </summary>
+        private void ApplyLightningChain(EnemyController first, in DamageInfo hit, Vector3 excludeCenter, float excludeRadius)
+        {
+            if (first == null || hit.Element != Element.Lightning) return;
+            EnemyManager manager = _context.EnemyManager;
+            CombatSettings settings = manager != null ? manager.CombatSettings : null;
+            if (settings == null || settings.ChainTargets <= 0) return;
+
+            IReadOnlyList<EnemyController> enemies = manager.ActiveEnemies;
+            int count = Mathf.Min(enemies.Count, ChainEnemies.Length - 1);
+            float excludeSquared = excludeRadius * excludeRadius;
+            for (int i = 0; i < count; i++)
+            {
+                EnemyController enemy = enemies[i];
+                bool candidate = enemy != null && enemy != first && enemy.IsAlive && enemy.Data != null;
+                Vector3 position = candidate ? enemy.transform.position : Vector3.zero;
+                if (candidate && excludeRadius > 0f)
+                {
+                    Vector3 offset = position - excludeCenter;
+                    offset.y = 0f;
+                    candidate = offset.sqrMagnitude > excludeSquared;
+                }
+
+                ChainEnemies[i] = enemy;
+                ChainPositions[i] = position;
+                ChainAlive[i] = candidate;
+            }
+
+            // The first target gets its own slot: this hit may have killed it and taken it out of the active list.
+            ChainEnemies[count] = first;
+            ChainPositions[count] = first.transform.position;
+            ChainAlive[count] = false;
+
+            if (_chainResults.Length < settings.ChainTargets) _chainResults = new int[settings.ChainTargets]; // Grows once.
+            int found = ChainLightning.SelectTargets(count, ChainPositions, ChainAlive, count + 1,
+                settings.ChainTargets, settings.ChainRadius, _chainResults);
+
+            for (int k = 0; k < found; k++)
+            {
+                EnemyController target = ChainEnemies[_chainResults[k]];
+                float amount = ChainLightning.BounceDamage(hit.Amount, settings.ChainFalloff, k + 1);
+                // ASSUMPTION: lightning jumps onto Flying enemies even from a melee hero (it travels through the air).
+                target.TakeDamage(new DamageInfo(amount, hit.Type, hit.Element, hit.Source, true, null,
+                    target.transform.position));
+            }
+
+            for (int i = 0; i <= count; i++) ChainEnemies[i] = null; // Do not keep pooled enemies referenced.
         }
 
         private void RefreshFieldStatus(EnemyController target, SkillData skill)
@@ -1034,6 +1112,7 @@ namespace FateBastion.Skills
             Projectile projectile = Instantiate(_projectilePrefab, transform);
             projectile.gameObject.SetActive(false);
             projectile.Finished += HandleProjectileFinished;
+            projectile.HitTarget += HandleProjectileHit;
             _ownedProjectiles.Add(projectile);
             return projectile;
         }
@@ -1111,7 +1190,7 @@ namespace FateBastion.Skills
             public bool ExecuteBasic(SkillRunner runner, EnemyController target, Vector3 aimPoint, Vector3 origin,
                 SkillData shape, SkillData skill, float multiplier)
             {
-                runner.ApplyHit(target, multiplier, skill, false);
+                runner.ApplyHit(target, multiplier, skill, false, true);
                 return true;
             }
 
@@ -1119,7 +1198,7 @@ namespace FateBastion.Skills
                 Vector3 aimPoint, Vector3 origin)
             {
                 if (target == null || target.IsFlying) return false;
-                runner.ApplyHit(target, skill.damageMultiplier, skill, false);
+                runner.ApplyHit(target, skill.damageMultiplier, skill, false, true);
                 return true;
             }
         }
@@ -1150,13 +1229,17 @@ namespace FateBastion.Skills
             public bool ExecuteBasic(SkillRunner runner, EnemyController target, Vector3 aimPoint, Vector3 origin,
                 SkillData shape, SkillData skill, float multiplier)
             {
-                return runner.ApplyAreaHit(aimPoint, shape, skill, multiplier);
+                if (!runner.ApplyAreaHit(aimPoint, shape, skill, multiplier)) return false;
+                runner.ChainAfterArea(target, aimPoint, shape, skill, multiplier);
+                return true;
             }
 
             public bool ExecuteActive(SkillRunner runner, SkillData skill, EnemyController target,
                 Vector3 aimPoint, Vector3 origin)
             {
-                return runner.ApplyAreaHit(aimPoint, skill, skill, skill.damageMultiplier);
+                if (!runner.ApplyAreaHit(aimPoint, skill, skill, skill.damageMultiplier)) return false;
+                runner.ChainAfterArea(target, aimPoint, skill, skill, skill.damageMultiplier);
+                return true;
             }
         }
 
@@ -1224,7 +1307,11 @@ namespace FateBastion.Skills
         {
             ResetState();
             for (int i = 0; i < _ownedProjectiles.Count; i++)
-                if (_ownedProjectiles[i] != null) _ownedProjectiles[i].Finished -= HandleProjectileFinished;
+            {
+                if (_ownedProjectiles[i] == null) continue;
+                _ownedProjectiles[i].Finished -= HandleProjectileFinished;
+                _ownedProjectiles[i].HitTarget -= HandleProjectileHit;
+            }
         }
     }
 }

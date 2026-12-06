@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: FateBastion.Skills::FateBastion.Skills.SkillData
   id: hero_tu_si_passive
   displayName: "Tu s\u0129 L\xE0ng"
-  description: "Buff s\xE1t th\u01B0\u01A1ng t\u01B0\u1EDBng trong 5 m"
+  description: "T\u01B0\u1EDBng trong 5 m \u0111\u01B0\u1EE3c +15% s\xE1t th\u01B0\u01A1ng"
   icon: {fileID: 0}
   kind: 6
   aimMode: 0
