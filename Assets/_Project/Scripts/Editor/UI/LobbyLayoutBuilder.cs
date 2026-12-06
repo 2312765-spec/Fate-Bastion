@@ -283,9 +283,7 @@ namespace FateBastion.Editor.UI
             RectTransform root = Page(scene, MainScreenName);
             // Taller than the 80 pt line height: with Ellipsis, TMP hides a line that does not fit vertically.
             AddText(Place(Node("TitleText", root), new Vector2(0.5f, 0.5f), new Vector2(0f, 260f), new Vector2(1200f, 130f)),
-                "Thủ Thành Vận Mệnh", SemiBold, 80f, TextColor, TextAlignmentOptions.Center);
-            AddText(Place(Node("SubtitleText", root), new Vector2(0.5f, 0.5f), new Vector2(0f, 175f), new Vector2(800f, 50f)),
-                "Fate Bastion", Regular, 32f, MutedTextColor, TextAlignmentOptions.Center);
+                "Fate Bastion", SemiBold, 80f, TextColor, TextAlignmentOptions.Center);
 
             RectTransform menu = Place(Node("Menu", root), new Vector2(0.5f, 0.5f), new Vector2(0f, -110f), new Vector2(440f, 0f));
             Vertical(menu, 18f, TextAnchor.UpperCenter);
