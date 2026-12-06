@@ -4,19 +4,22 @@ using UnityEngine;
 namespace FateBastion.Editor.UI
 {
     /// <summary>
-    /// Import settings for the Kenney UI Pack RPG Expansion sprites: Sprite, no mipmaps, and a 9-slice border so panels and
-    /// buttons stretch without warping their rounded edges. Applied the first time a PNG is imported into the folder;
-    /// borders C changes by hand in the Sprite Editor afterwards are kept. Tools > UI > Reapply UI Sprite Borders forces them.
+    /// Import settings for the UI skin sprites (MELLE's Fantasy GUI, cut by Source~/slice_fantasy_gui.py): Sprite, no
+    /// mipmaps, and a 9-slice border so boxes and gem buttons stretch without warping their metal rims. Applied the first
+    /// time a PNG is imported into the folder; borders C changes by hand in the Sprite Editor afterwards are kept.
+    /// Tools > UI > Reapply UI Sprite Borders forces them.
     /// </summary>
     public class UiPackImportRules : AssetPostprocessor
     {
-        public const string PackFolder = "Assets/ThirdParty/Kenney/UIPackRPG/";
+        public const string PackFolder = "Assets/ThirdParty/MELLE/FantasyGUI/";
 
-        // Borders in pixels (left, bottom, right, top) measured on the pack art: panels are 100x100 with a ~10 px rim,
-        // long buttons 190x49 (pressed 190x45) with a 4 px shadow at the bottom. Layout values, not balance numbers.
-        private static readonly Vector4 PanelBorder = new Vector4(12f, 12f, 12f, 12f);
-        private static readonly Vector4 ButtonBorder = new Vector4(14f, 14f, 14f, 10f);
-        private static readonly Vector4 BarBorder = new Vector4(6f, 6f, 6f, 6f);
+        // Borders in pixels (left, bottom, right, top), measured on the cut sprites; the bottom includes the drop shadow.
+        // Layout values, not balance numbers.
+        private static readonly Vector4 PanelBorder = new Vector4(30f, 42f, 30f, 22f);      // panel.png 658x497
+        private static readonly Vector4 ButtonBorder = new Vector4(22f, 14f, 22f, 13f);     // button_*.png 178x56
+        private static readonly Vector4 ParchmentBorder = new Vector4(16f, 22f, 16f, 12f);  // parchment.png 262x201
+        private static readonly Vector4 TitleBarBorder = new Vector4(12f, 12f, 12f, 12f);   // title_bar.png 234x38
+        private static readonly Vector4 TrackBorder = new Vector4(12f, 10f, 12f, 8f);       // slider_track.png 228x21
 
         private static bool _forceAll;
 
@@ -35,13 +38,14 @@ namespace FateBastion.Editor.UI
             importer.spriteBorder = BorderFor(System.IO.Path.GetFileNameWithoutExtension(assetPath));
         }
 
-        /// <summary>9-slice border for a pack sprite by its file name (zero = not sliced).</summary>
+        /// <summary>9-slice border for a skin sprite by its file name (zero = not sliced).</summary>
         public static Vector4 BorderFor(string fileName)
         {
-            if (fileName.StartsWith("panel")) return PanelBorder;              // panel_*, panelInset_*
-            if (fileName.StartsWith("buttonLong")) return ButtonBorder;
-            if (fileName.StartsWith("buttonSquare")) return PanelBorder;
-            if (fileName.StartsWith("bar")) return BarBorder;
+            if (fileName == "panel") return PanelBorder;
+            if (fileName.StartsWith("button_")) return ButtonBorder;
+            if (fileName == "parchment") return ParchmentBorder;
+            if (fileName == "title_bar") return TitleBarBorder;
+            if (fileName == "slider_track") return TrackBorder;
             return Vector4.zero;
         }
 
@@ -50,7 +54,7 @@ namespace FateBastion.Editor.UI
         {
             if (!AssetDatabase.IsValidFolder(PackFolder.TrimEnd('/')))
             {
-                Debug.LogError($"[UI Sprite Borders] {PackFolder} not found. Copy the Kenney UI Pack RPG Expansion PNGs there first.");
+                Debug.LogError($"[UI Sprite Borders] {PackFolder} not found. Run Source~/slice_fantasy_gui.py first.");
                 return;
             }
 

@@ -3,93 +3,110 @@ using UnityEngine;
 namespace FateBastion.Editor.UI
 {
     /// <summary>
-    /// Sprites and colours of the UI skin (wood + parchment, Kenney UI Pack RPG Expansion). Read only by
+    /// Sprites and colours of the UI skin (leather, metal and gems: MELLE's Fantasy GUI, CC0). Read only by
     /// Tools > UI > Apply UI Skin; C tweaks it in the Inspector and applies again. Layout look, not balance numbers.
     /// </summary>
     [CreateAssetMenu(menuName = "Fate Bastion/UI Theme", fileName = "UiTheme")]
     public class UiTheme : ScriptableObject
     {
-        [Header("Panels (9-slice)")]
-        public Sprite panelFrame;        // panel_brown: wood frame of every box.
-        public Sprite panelFillLight;    // panelInset_beige: parchment inside menu boxes.
-        public Sprite panelFillDark;     // panelInset_brown: inside HUD boxes.
-        [Tooltip("Gap between a box's wood frame and its parchment, in canvas units (matches the frame sprite border).")]
-        public float panelFillInset = 10f;
+        [Header("Boxes (9-slice)")]
+        [Tooltip("Leather box with a metal rim: every framed panel, and the HUD cards.")]
+        public Sprite panel;
+        [Tooltip("Inside the rarity rim of lobby cards (hero card).")]
+        public Sprite parchment;
+        [Tooltip("Strip without a frame (lobby TopBar).")]
+        public Sprite titleBar;
+        [Tooltip("Gap between a card's rarity rim and its fill, in canvas units.")]
+        public float rarityRim = 5f;
 
-        [Header("Buttons (9-slice)")]
-        public Sprite button;            // buttonLong_brown
-        public Sprite buttonPressed;     // buttonLong_brown_pressed
-        public Sprite primaryButton;     // buttonLong_blue
-        public Sprite primaryButtonPressed;
-        public Sprite buttonDisabled;    // buttonLong_grey: shown when B turns the button off (not enough Gems...).
-        [Tooltip("Button names (GameObject) that get the primary face: the main action of a screen.")]
+        [Header("Buttons (9-slice gems; *Hi = hover/pressed face)")]
+        public Sprite button;
+        public Sprite buttonHi;
+        public Sprite primaryButton;
+        public Sprite primaryButtonHi;
+        public Sprite dangerButton;
+        public Sprite dangerButtonHi;
+        public Sprite buttonDisabled;
+        [Tooltip("Button names (GameObject) with the gold face: the main action of a screen.")]
         public string[] primaryButtonNames =
         {
             "PlayButton", "StartButton", "Pull1Button", "Pull10Button", "ConfirmButton", "ResumeButton", "UltimateButton",
         };
+        [Tooltip("Button names with the red face: leave, cancel, sell.")]
+        public string[] dangerButtonNames = { "QuitButton", "CancelButton", "SellButton", "LobbyButton" };
 
-        [Header("Generated / other")]
-        [Tooltip("White rounded box; tinted by rarity (B) or by the accent colour. Generated when empty.")]
+        [Header("Small pieces")]
+        public Sprite barFrame;          // slider_track: metal pill around bars and sliders.
+        public Sprite sliderHandle;
+        public Sprite checkBox;
+        public Sprite checkmark;
+        public Sprite star;
+        [Tooltip("White rounded box; tinted by rarity (B), by the accent colour or as a bar track. Generated when empty.")]
         public Sprite roundedFrame;
-        [Tooltip("Lobby background, rendered by Tools > UI > Render Lobby Background. Empty = dark colour only.")]
+
+        [Header("Lobby background")]
+        [Tooltip("Rendered by Tools > UI > Render Lobby Background. Empty = dark colour only.")]
         public Sprite lobbyBackground;
+        [Tooltip("Multiplied into the picture: darker and warmer so the leather boxes stand out.")]
+        public Color lobbyTint = new Color32(0xB8, 0xA8, 0x98, 0xFF);
         [Range(0f, 1f)] public float lobbyVignette = 0.75f;
 
         [Header("Colours")]
-        public Color panelText = new Color32(0x3B, 0x2A, 0x1A, 0xFF);
-        public Color panelMuted = new Color32(0x6E, 0x5A, 0x43, 0xFF);
-        public Color darkPanelText = new Color32(0xFF, 0xF1, 0xD6, 0xFF);
-        public Color darkPanelMuted = new Color32(0xD9, 0xC3, 0xA0, 0xFF);
-        public Color buttonText = new Color32(0xFF, 0xF1, 0xD6, 0xFF);
-        public Color primaryButtonText = Color.white;
+        public Color leatherText = new Color32(0xFF, 0xEB, 0xC8, 0xFF);
+        public Color leatherMuted = new Color32(0xD2, 0xB4, 0x8C, 0xFF);
+        public Color parchmentText = new Color32(0x3B, 0x2A, 0x1A, 0xFF);
+        public Color parchmentMuted = new Color32(0x6E, 0x5A, 0x43, 0xFF);
+        public Color buttonText = Color.white;
         public Color worldText = new Color32(0xFF, 0xF1, 0xD6, 0xFF);
         public Color worldMuted = new Color32(0xE8, 0xD8, 0xB8, 0xFF);
-        public Color worldOutline = new Color32(0x2A, 0x1A, 0x0E, 0xFF);
+        public Color outline = new Color32(0x1E, 0x12, 0x0A, 0xFF);
         public Color accent = new Color32(0xF2, 0xB5, 0x1F, 0xFF);
-        public Color barFrame = new Color32(0x4A, 0x33, 0x22, 0xFF);
-        public Color barTrack = new Color32(0x2B, 0x1E, 0x14, 0xFF);
+        public Color barTrack = new Color32(0x1C, 0x14, 0x10, 0xFF);
+        [Tooltip("Castle HP bar fill: deep enough for the light bar text to read on it (the layout's pastel green was not).")]
+        public Color castleBarFill = new Color32(0x3E, 0x8E, 0x3A, 0xFF);
+        public Color starOff = new Color32(0x3A, 0x30, 0x2A, 0xFF);
+        [Tooltip("Empty icon slots (hero/enemy icons, banner art) until B fills them.")]
+        public Color iconPlaceholder = new Color(0f, 0f, 0f, 0.35f);
+        [Tooltip("Outline thickness of text on gems, the map and the lobby picture (TMP units, 0-1).")]
+        [Range(0f, 0.5f)] public float outlineWidth = 0.26f;
         public Color screenBackground = new Color32(0x2B, 0x21, 0x18, 0xFF);
 
         [HideInInspector] public bool hasAppliedPalette;
-        [HideInInspector] public Color appliedPanelText, appliedPanelMuted, appliedDarkText, appliedDarkMuted;
-        [HideInInspector] public Color appliedButtonText, appliedPrimaryText, appliedWorldText, appliedWorldMuted;
+        [HideInInspector] public SkinPaletteData applied;
 
-        public SkinPalette Palette(PanelStyle style) => new SkinPalette
+        public SkinPalette Palette => new SkinPalette
         {
-            PanelText = style == PanelStyle.Dark ? darkPanelText : panelText,
-            PanelMuted = style == PanelStyle.Dark ? darkPanelMuted : panelMuted,
-            ButtonText = buttonText,
-            PrimaryButtonText = primaryButtonText,
-            WorldText = worldText,
-            WorldMuted = worldMuted,
+            LeatherText = leatherText, LeatherMuted = leatherMuted,
+            ParchmentText = parchmentText, ParchmentMuted = parchmentMuted,
+            ButtonText = buttonText, WorldText = worldText, WorldMuted = worldMuted,
         };
 
         /// <summary>Palette written by the last apply, so texts already skinned can be recoloured.</summary>
-        public SkinPalette? AppliedPalette(PanelStyle style)
-        {
-            if (!hasAppliedPalette) return null;
-            return new SkinPalette
-            {
-                PanelText = style == PanelStyle.Dark ? appliedDarkText : appliedPanelText,
-                PanelMuted = style == PanelStyle.Dark ? appliedDarkMuted : appliedPanelMuted,
-                ButtonText = appliedButtonText,
-                PrimaryButtonText = appliedPrimaryText,
-                WorldText = appliedWorldText,
-                WorldMuted = appliedWorldMuted,
-            };
-        }
+        public SkinPalette? AppliedPalette => hasAppliedPalette ? applied.ToPalette() : (SkinPalette?)null;
 
         public void RememberAppliedPalette()
         {
             hasAppliedPalette = true;
-            appliedPanelText = panelText;
-            appliedPanelMuted = panelMuted;
-            appliedDarkText = darkPanelText;
-            appliedDarkMuted = darkPanelMuted;
-            appliedButtonText = buttonText;
-            appliedPrimaryText = primaryButtonText;
-            appliedWorldText = worldText;
-            appliedWorldMuted = worldMuted;
+            applied = SkinPaletteData.From(Palette);
         }
+    }
+
+    /// <summary>Serializable copy of <see cref="SkinPalette"/> kept in the theme asset.</summary>
+    [System.Serializable]
+    public struct SkinPaletteData
+    {
+        public Color leatherText, leatherMuted, parchmentText, parchmentMuted, buttonText, worldText, worldMuted;
+
+        public static SkinPaletteData From(SkinPalette p) => new SkinPaletteData
+        {
+            leatherText = p.LeatherText, leatherMuted = p.LeatherMuted, parchmentText = p.ParchmentText,
+            parchmentMuted = p.ParchmentMuted, buttonText = p.ButtonText, worldText = p.WorldText, worldMuted = p.WorldMuted,
+        };
+
+        public SkinPalette ToPalette() => new SkinPalette
+        {
+            LeatherText = leatherText, LeatherMuted = leatherMuted, ParchmentText = parchmentText,
+            ParchmentMuted = parchmentMuted, ButtonText = buttonText, WorldText = worldText, WorldMuted = worldMuted,
+        };
     }
 }

@@ -11,8 +11,8 @@ namespace FateBastion.Tests.EditMode.UI
     {
         private static readonly SkinPalette Palette = new SkinPalette
         {
-            PanelText = Color.red, PanelMuted = Color.magenta, ButtonText = Color.yellow,
-            PrimaryButtonText = Color.white, WorldText = Color.cyan, WorldMuted = Color.blue,
+            LeatherText = Color.red, LeatherMuted = Color.magenta, ParchmentText = Color.black, ParchmentMuted = Color.gray,
+            ButtonText = Color.yellow, WorldText = Color.cyan, WorldMuted = Color.blue,
         };
 
         [Test]
@@ -30,6 +30,12 @@ namespace FateBastion.Tests.EditMode.UI
         }
 
         [Test]
+        public void ClassifyImage_FrameOfBox_ReturnsPanel()
+        {
+            Assert.AreEqual(ImageRole.Panel, UiSkinRules.ClassifyImage(new ImageContext { Name = "Frame" }));
+        }
+
+        [Test]
         public void ClassifyImage_BackgroundNextToFrame_ReturnsPanelFill()
         {
             var c = new ImageContext { Name = "Background", HasFrameSibling = true };
@@ -37,9 +43,16 @@ namespace FateBastion.Tests.EditMode.UI
         }
 
         [Test]
-        public void ClassifyImage_BackgroundWithoutFrame_ReturnsSoloPanel()
+        public void ClassifyImage_BackgroundNextToRarityFrame_ReturnsCardFill()
         {
-            Assert.AreEqual(ImageRole.SoloPanel, UiSkinRules.ClassifyImage(new ImageContext { Name = "Background", ParentName = "TopBar" }));
+            var c = new ImageContext { Name = "Background", HasRaritySibling = true };
+            Assert.AreEqual(ImageRole.CardFill, UiSkinRules.ClassifyImage(c));
+        }
+
+        [Test]
+        public void ClassifyImage_BackgroundWithoutFrame_ReturnsTitleBar()
+        {
+            Assert.AreEqual(ImageRole.TitleBar, UiSkinRules.ClassifyImage(new ImageContext { Name = "Background", ParentName = "TopBar" }));
         }
 
         [Test]
@@ -57,11 +70,37 @@ namespace FateBastion.Tests.EditMode.UI
         }
 
         [Test]
-        public void ClassifyImage_BarPieces_ReturnBarRoles()
+        public void ClassifyImage_BarAndSliderPieces_ReturnBarRoles()
         {
             Assert.AreEqual(ImageRole.BarFrame, UiSkinRules.ClassifyImage(new ImageContext { Name = "Frame", ParentIsBar = true }));
             Assert.AreEqual(ImageRole.BarTrack, UiSkinRules.ClassifyImage(new ImageContext { Name = "Track", ParentIsBar = true }));
-            Assert.AreEqual(ImageRole.BarTrack, UiSkinRules.ClassifyImage(new ImageContext { Name = "Background", ParentName = "Slider" }));
+            Assert.AreEqual(ImageRole.BarFrame, UiSkinRules.ClassifyImage(new ImageContext { Name = "Background", ParentName = "Slider" }));
+            Assert.AreEqual(ImageRole.SliderHandle, UiSkinRules.ClassifyImage(new ImageContext { Name = "Handle", ParentName = "HandleSlideArea" }));
+        }
+
+        [Test]
+        public void ClassifyImage_ToggleAndStars_ReturnTheirRoles()
+        {
+            Assert.AreEqual(ImageRole.CheckBox, UiSkinRules.ClassifyImage(new ImageContext { Name = "Box" }));
+            Assert.AreEqual(ImageRole.Checkmark, UiSkinRules.ClassifyImage(new ImageContext { Name = "Checkmark", ParentName = "Box" }));
+            Assert.AreEqual(ImageRole.StarOff, UiSkinRules.ClassifyImage(new ImageContext { Name = "Star_2", ParentName = "Stars" }));
+            Assert.AreEqual(ImageRole.StarOn, UiSkinRules.ClassifyImage(new ImageContext { Name = "On", ParentName = "Star_2" }));
+        }
+
+        [Test]
+        public void ClassifyImage_SliderFillAndIconPlaceholder_ReturnTheirRoles()
+        {
+            Assert.AreEqual(ImageRole.SliderFill, UiSkinRules.ClassifyImage(new ImageContext { Name = "Fill", ParentName = "FillArea" }));
+            Assert.AreEqual(ImageRole.IconPlaceholder, UiSkinRules.ClassifyImage(new ImageContext { Name = "Icon", IsIconPlaceholder = true }));
+        }
+
+        [Test]
+        public void IsPlaceholderColor_LayoutGreyOrSkinColour_ReturnsTrue()
+        {
+            var skin = new Color(0f, 0f, 0f, 0.35f);
+            Assert.IsTrue(UiSkinRules.IsPlaceholderColor(UiSkinRules.LayoutIconPlaceholder, skin));
+            Assert.IsTrue(UiSkinRules.IsPlaceholderColor(skin, skin));
+            Assert.IsFalse(UiSkinRules.IsPlaceholderColor(Color.white, skin), "An icon showing its art is white.");
         }
 
         [Test]
@@ -78,25 +117,25 @@ namespace FateBastion.Tests.EditMode.UI
         }
 
         [Test]
-        public void IsPrimaryButton_NameInList_ReturnsTrue()
+        public void IsListed_NameInList_ReturnsTrue()
         {
             string[] names = { "PlayButton", "StartButton" };
-            Assert.IsTrue(UiSkinRules.IsPrimaryButton("StartButton", names));
-            Assert.IsFalse(UiSkinRules.IsPrimaryButton("QuitButton", names));
-            Assert.IsFalse(UiSkinRules.IsPrimaryButton("PlayButton", null));
+            Assert.IsTrue(UiSkinRules.IsListed("StartButton", names));
+            Assert.IsFalse(UiSkinRules.IsListed("QuitButton", names));
+            Assert.IsFalse(UiSkinRules.IsListed("PlayButton", null));
         }
 
         [Test]
         public void TryMapTextColor_LayoutColours_MapBySurface()
         {
-            Assert.IsTrue(UiSkinRules.TryMapTextColor(UiSkinRules.LayoutText, TextSurface.Panel, Palette, out Color c));
+            Assert.IsTrue(UiSkinRules.TryMapTextColor(UiSkinRules.LayoutText, TextSurface.Leather, Palette, out Color c));
             Assert.AreEqual(Color.red, c);
-            UiSkinRules.TryMapTextColor(UiSkinRules.LayoutMuted, TextSurface.Panel, Palette, out c);
+            UiSkinRules.TryMapTextColor(UiSkinRules.LayoutMuted, TextSurface.Leather, Palette, out c);
             Assert.AreEqual(Color.magenta, c);
+            UiSkinRules.TryMapTextColor(UiSkinRules.LayoutText, TextSurface.Parchment, Palette, out c);
+            Assert.AreEqual(Color.black, c);
             UiSkinRules.TryMapTextColor(UiSkinRules.LayoutMuted, TextSurface.Button, Palette, out c);
-            Assert.AreEqual(Color.yellow, c, "Muted labels on wood take the button colour.");
-            UiSkinRules.TryMapTextColor(UiSkinRules.LayoutText, TextSurface.PrimaryButton, Palette, out c);
-            Assert.AreEqual(Color.white, c);
+            Assert.AreEqual(Color.yellow, c, "Muted labels on a gem face take the button colour.");
             UiSkinRules.TryMapTextColor(UiSkinRules.LayoutMuted, TextSurface.World, Palette, out c);
             Assert.AreEqual(Color.blue, c);
         }
@@ -105,7 +144,7 @@ namespace FateBastion.Tests.EditMode.UI
         public void TryMapTextColor_OtherColour_LeavesIt()
         {
             var warning = new Color32(0xC6, 0x28, 0x28, 0xFF);
-            Assert.IsFalse(UiSkinRules.TryMapTextColor(warning, TextSurface.Panel, Palette, out Color c));
+            Assert.IsFalse(UiSkinRules.TryMapTextColor(warning, TextSurface.Leather, Palette, out Color c));
             Assert.AreEqual((Color)warning, c);
         }
 
@@ -114,18 +153,18 @@ namespace FateBastion.Tests.EditMode.UI
         {
             var previous = Palette;
             var next = Palette;
-            next.PanelText = Color.green;
-            Assert.IsTrue(UiSkinRules.TryMapTextColor(Color.red, TextSurface.Panel, next, previous, out Color c));
+            next.LeatherText = Color.green;
+            Assert.IsTrue(UiSkinRules.TryMapTextColor(Color.red, TextSurface.Leather, next, previous, out Color c));
             Assert.AreEqual(Color.green, c);
         }
 
         [Test]
-        public void UiPackBorders_PanelsAndButtons_AreSliced()
+        public void SkinSpriteBorders_BoxesAndButtons_AreSliced()
         {
-            Assert.AreNotEqual(Vector4.zero, UiPackImportRules.BorderFor("panel_brown"));
-            Assert.AreNotEqual(Vector4.zero, UiPackImportRules.BorderFor("panelInset_beige"));
-            Assert.AreNotEqual(Vector4.zero, UiPackImportRules.BorderFor("buttonLong_blue_pressed"));
-            Assert.AreEqual(Vector4.zero, UiPackImportRules.BorderFor("cursorGauntlet_grey"));
+            Assert.AreNotEqual(Vector4.zero, UiPackImportRules.BorderFor("panel"));
+            Assert.AreNotEqual(Vector4.zero, UiPackImportRules.BorderFor("parchment"));
+            Assert.AreNotEqual(Vector4.zero, UiPackImportRules.BorderFor("button_gold_hi"));
+            Assert.AreEqual(Vector4.zero, UiPackImportRules.BorderFor("star"));
         }
 
         /// <summary>After Apply UI Skin: every layout button swaps sprites and has a pressed and a disabled face.</summary>

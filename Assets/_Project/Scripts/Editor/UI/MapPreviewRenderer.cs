@@ -18,13 +18,15 @@ namespace FateBastion.Editor.UI
         private const int Width = 1600;
         private const int Height = 900;
 
-        private struct Shot
+        internal struct Shot
         {
             public string Name;
             public Vector3 Position;
             public Vector3 LookAt;
             public float Fov;
             public bool NoFog;
+            /// <summary>Clear to the fog colour instead of the sky, so the map edge melts into the haze (lobby picture).</summary>
+            public bool FogBackground;
         }
 
         // Views: whole map from high above, then three player-height views (near the summoner spawn, the gate, the castle).
@@ -61,11 +63,11 @@ namespace FateBastion.Editor.UI
         private const int LobbyWidth = 1920;
         private const int LobbyHeight = 1080;
 
-        // High three-quarter view over the path towards the castle; the lobby panels cover the centre, so the castle sits
-        // left of centre. C moves it here if the picture needs another framing.
+        // Three-quarter view over the winding path, castle right of centre, the map edge lost in the fog (chosen from four
+        // candidates). C moves it here if the picture needs another framing.
         private static readonly Shot LobbyShot = new Shot
         {
-            Name = "lobby", Position = new Vector3(-30f, 24f, -46f), LookAt = new Vector3(-6f, 0f, -2f), Fov = 50f, NoFog = true,
+            Name = "lobby", Position = new Vector3(-34f, 18f, -50f), LookAt = new Vector3(-6f, 0f, -4f), Fov = 45f, FogBackground = true,
         };
 
         /// <summary>
@@ -98,7 +100,7 @@ namespace FateBastion.Editor.UI
             EditorGUIUtility.PingObject(AssetDatabase.LoadAssetAtPath<Texture2D>(LobbyBackgroundPath));
         }
 
-        private static bool RenderShots(string mapPath, Shot[] shots, int width, int height, System.Func<Shot, string> pathFor)
+        internal static bool RenderShots(string mapPath, Shot[] shots, int width, int height, System.Func<Shot, string> pathFor)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(mapPath);
             if (prefab == null)
@@ -128,6 +130,8 @@ namespace FateBastion.Editor.UI
                     camera.fieldOfView = shot.Fov;
                     // Fog is tuned for the close third-person camera; the overview shots would be washed out.
                     RenderSettings.fog = !shot.NoFog && fog;
+                    camera.clearFlags = shot.FogBackground && RenderSettings.fog ? CameraClearFlags.SolidColor : CameraClearFlags.Skybox;
+                    camera.backgroundColor = RenderSettings.fogColor;
                     camera.transform.position = shot.Position;
                     camera.transform.LookAt(shot.LookAt);
                     var request = new RenderPipeline.StandardRequest { destination = rt };

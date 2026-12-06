@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c345e06532e2ae4fab2e0eca4d0cd00, type: 3}
+  m_Name: UiTheme
+  m_EditorClassIdentifier: FateBastion.Editor::FateBastion.Editor.UI.UiTheme
+  panel: {fileID: 21300000, guid: f42860229ce991744a0d9dcb33f9d66b, type: 3}
+  parchment: {fileID: 21300000, guid: e5f1b8782a7d7ba4d896699ea2a9b390, type: 3}
+  titleBar: {fileID: 21300000, guid: 6420f72f1414c484dad1520a16d42c3a, type: 3}
+  rarityRim: 5
+  button: {fileID: 21300000, guid: 15cb3938675b2da4fb5cdd78f25f55be, type: 3}
+  buttonHi: {fileID: 21300000, guid: 0320e6e26eabd704eb0fc319bdefe214, type: 3}
+  primaryButton: {fileID: 21300000, guid: 907d1c788de1d1945bb60bd46fdcb64e, type: 3}
+  primaryButtonHi: {fileID: 21300000, guid: 3e96a015ae8cf834d8aa2a6ee12f8e5d, type: 3}
+  dangerButton: {fileID: 21300000, guid: 69542aeb52c7ddc4eacbd12fc89a505c, type: 3}
+  dangerButtonHi: {fileID: 21300000, guid: 16075ef294ba4e4478c41982825be9e9, type: 3}
+  buttonDisabled: {fileID: 21300000, guid: 7d88d87ff9a4b1443aa7e22fbb8770ea, type: 3}
+  primaryButtonNames:
+  - PlayButton
+  - StartButton
+  - Pull1Button
+  - Pull10Button
+  - ConfirmButton
+  - ResumeButton
+  - UltimateButton
+  dangerButtonNames:
+  - QuitButton
+  - CancelButton
+  - SellButton
+  - LobbyButton
+  barFrame: {fileID: 21300000, guid: edcb742a1a2ac69428247afc9624ed7f, type: 3}
+  sliderHandle: {fileID: 21300000, guid: 57c13c72d655bee4c8a28587b2489bd6, type: 3}
+  checkBox: {fileID: 21300000, guid: c84555aa3e2d5cc48ad862b664b5d8ca, type: 3}
+  checkmark: {fileID: 21300000, guid: c97b78c64e624c04485c0f400284f3a0, type: 3}
+  star: {fileID: 21300000, guid: a7841e6d98938d347832dfb6689b5242, type: 3}
+  roundedFrame: {fileID: 21300000, guid: 2ce8bd8cce31e844eb0a779ebab26b6b, type: 3}
+  lobbyBackground: {fileID: 21300000, guid: b0dff1561f6a56d4ab35b9f13095ba6b, type: 3}
+  lobbyTint: {r: 0.72156864, g: 0.65882355, b: 0.59607846, a: 1}
+  lobbyVignette: 0.75
+  leatherText: {r: 1, g: 0.92156863, b: 0.78431374, a: 1}
+  leatherMuted: {r: 0.8235294, g: 0.7058824, b: 0.54901963, a: 1}
+  parchmentText: {r: 0.23137255, g: 0.16470589, b: 0.101960786, a: 1}
+  parchmentMuted: {r: 0.43137255, g: 0.3529412, b: 0.2627451, a: 1}
+  buttonText: {r: 1, g: 1, b: 1, a: 1}
+  worldText: {r: 1, g: 0.94509804, b: 0.8392157, a: 1}
+  worldMuted: {r: 0.9098039, g: 0.84705883, b: 0.72156864, a: 1}
+  outline: {r: 0.11764706, g: 0.07058824, b: 0.039215688, a: 1}
+  accent: {r: 0.9490196, g: 0.70980394, b: 0.12156863, a: 1}
+  barTrack: {r: 0.10980392, g: 0.078431375, b: 0.0627451, a: 1}
+  castleBarFill: {r: 0.24313726, g: 0.5568628, b: 0.22745098, a: 1}
+  starOff: {r: 0.22745098, g: 0.1882353, b: 0.16470589, a: 1}
+  iconPlaceholder: {r: 0, g: 0, b: 0, a: 0.35}
+  outlineWidth: 0.26
+  screenBackground: {r: 0.16862746, g: 0.12941177, b: 0.09411765, a: 1}
+  hasAppliedPalette: 1
+  applied:
+    leatherText: {r: 1, g: 0.92156863, b: 0.78431374, a: 1}
+    leatherMuted: {r: 0.8235294, g: 0.7058824, b: 0.54901963, a: 1}
+    parchmentText: {r: 0.23137255, g: 0.16470589, b: 0.101960786, a: 1}
+    parchmentMuted: {r: 0.43137255, g: 0.3529412, b: 0.2627451, a: 1}
+    buttonText: {r: 1, g: 1, b: 1, a: 1}
+    worldText: {r: 1, g: 0.94509804, b: 0.8392157, a: 1}
+    worldMuted: {r: 0.9098039, g: 0.84705883, b: 0.72156864, a: 1}

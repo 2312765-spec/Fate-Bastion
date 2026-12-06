@@ -10,9 +10,9 @@ using FateBastion.UI.Juice;
 namespace FateBastion.Editor.UI
 {
     /// <summary>
-    /// Tools > UI > Apply UI Skin: dresses the plain C-11/C-12 layout prefabs in wood and parchment (Kenney UI Pack RPG
-    /// Expansion) without rebuilding them, so the view scripts B attached stay. Only Image sprites/colours, Button
-    /// transitions, text colours and a few decoration objects (vignette, UiButtonJuice) change. Safe to run again.
+    /// Tools > UI > Apply UI Skin: dresses the plain C-11/C-12 layout prefabs in leather, metal and gems (MELLE's Fantasy
+    /// GUI, CC0) without rebuilding them, so the view scripts B attached stay. Only Image sprites/colours, Button
+    /// transitions, text colours/materials and a few decoration objects (vignette, UiButtonJuice) change. Safe to run again.
     /// </summary>
     public static class UiSkinApplier
     {
@@ -21,7 +21,6 @@ namespace FateBastion.Editor.UI
         public const string OutlineMaterialFolder = "Assets/_Project/Art/UI";
         private const string PrefabFolder = "Assets/_Project/Prefabs/UI/";
         private const string VignetteName = "Vignette";
-        private const float RarityFillInset = 5f; // Thin rarity rim around the card art; the wood rim is theme.panelFillInset.
 
         /// <summary>Prefabs in apply order: nested ones (slots, cards, screens) before the prefabs that contain them.</summary>
         public static readonly (string Name, PanelStyle Style)[] Prefabs =
@@ -34,13 +33,16 @@ namespace FateBastion.Editor.UI
             ("MatchMenus_Canvas", PanelStyle.Light),
         };
 
-        // File names in the Kenney pack (PNG folder) the theme is filled from when its slots are empty.
+        // Sprite file names in UiPackImportRules.PackFolder the theme is filled from when its slots are empty.
         private static readonly (string Field, string File)[] PackSprites =
         {
-            ("panelFrame", "panel_brown"), ("panelFillLight", "panelInset_beige"), ("panelFillDark", "panelInset_brown"),
-            ("button", "buttonLong_brown"), ("buttonPressed", "buttonLong_brown_pressed"),
-            ("primaryButton", "buttonLong_blue"), ("primaryButtonPressed", "buttonLong_blue_pressed"),
-            ("buttonDisabled", "buttonLong_grey"),
+            (nameof(UiTheme.panel), "panel"), (nameof(UiTheme.parchment), "parchment"), (nameof(UiTheme.titleBar), "title_bar"),
+            (nameof(UiTheme.button), "button_purple"), (nameof(UiTheme.buttonHi), "button_purple_hi"),
+            (nameof(UiTheme.primaryButton), "button_gold"), (nameof(UiTheme.primaryButtonHi), "button_gold_hi"),
+            (nameof(UiTheme.dangerButton), "button_red"), (nameof(UiTheme.dangerButtonHi), "button_red_hi"),
+            (nameof(UiTheme.buttonDisabled), "button_grey"), (nameof(UiTheme.barFrame), "slider_track"),
+            (nameof(UiTheme.sliderHandle), "slider_handle"), (nameof(UiTheme.checkBox), "check_empty"),
+            (nameof(UiTheme.checkmark), "check_on"), (nameof(UiTheme.star), "star"),
         };
 
         private static readonly Dictionary<TMP_FontAsset, Material> OutlineMaterials = new Dictionary<TMP_FontAsset, Material>();
@@ -53,6 +55,18 @@ namespace FateBastion.Editor.UI
             int changed = ApplyAll(theme);
             Debug.Log($"[Apply UI Skin] Done: {changed} prefabs skinned. Tweak {ThemePath} and run again to change the look.");
             Selection.activeObject = theme;
+        }
+
+        /// <summary>
+        /// Batch entry (Editor closed): -executeMethod FateBastion.Editor.UI.UiSkinApplier.ApplyBatch.
+        /// Creates the theme, renders the lobby background, skins every prefab, then renders the UI preview.
+        /// </summary>
+        public static void ApplyBatch()
+        {
+            if (LoadOrCreateTheme() == null) return;
+            MapPreviewRenderer.RenderLobbyBackgroundFromMenu();
+            ApplyFromMenu();
+            UiPreviewRenderer.RenderBatch();
         }
 
         public static int ApplyAll(UiTheme theme)
@@ -79,7 +93,7 @@ namespace FateBastion.Editor.UI
 
         // ---------- Theme ----------
 
-        /// <summary>Loads the theme, creating it on first use and filling empty sprite slots from the Kenney pack.</summary>
+        /// <summary>Loads the theme, creating it on first use and filling empty sprite slots from the skin sprite folder.</summary>
         public static UiTheme LoadOrCreateTheme()
         {
             var theme = AssetDatabase.LoadAssetAtPath<UiTheme>(ThemePath);
@@ -108,8 +122,8 @@ namespace FateBastion.Editor.UI
 
             if (missing.Count > 0)
             {
-                Debug.LogError($"[Apply UI Skin] Missing pack sprites ({string.Join(", ", missing)}) in {UiPackImportRules.PackFolder}. " +
-                               $"Copy the PNGs of Kenney UI Pack RPG Expansion there, or drag other sprites into {ThemePath}.");
+                Debug.LogError($"[Apply UI Skin] Missing sprites ({string.Join(", ", missing)}) in {UiPackImportRules.PackFolder}. " +
+                               $"Run Source~/slice_fantasy_gui.py there, or drag other sprites into {ThemePath}.");
                 return null;
             }
 
@@ -216,7 +230,8 @@ namespace FateBastion.Editor.UI
                 ParentIsButtonFace = parentIsButtonFace,
                 ParentIsBar = parent != null && parent.Find("Track") != null && parent.Find("Fill") != null,
                 ParentIsCanvas = parent != null && parent.GetComponent<Canvas>() != null,
-                HasFrameSibling = parent != null && (parent.Find("Frame") != null || parent.Find("RarityFrame") != null) && self.name != "Frame",
+                HasFrameSibling = parent != null && self.name != "Frame" && parent.Find("Frame") != null,
+                HasRaritySibling = parent != null && self.name != "RarityFrame" && parent.Find("RarityFrame") != null,
             };
         }
 
@@ -228,35 +243,62 @@ namespace FateBastion.Editor.UI
         private static void SkinImage(Image image, PanelStyle style, UiTheme theme)
         {
             ImageContext context = ContextOf(image);
+            // Icons that already show art are white; only the grey (or already skinned) empty slots match.
+            context.IsIconPlaceholder = UiSkinRules.IsPlaceholderColor(image.color, theme.iconPlaceholder);
+            if (context.IsFilled && context.Name == "Fill" && context.ParentName == "CastleBar")
+                image.color = theme.castleBarFill;
             switch (UiSkinRules.ClassifyImage(context))
             {
+                case ImageRole.IconPlaceholder:
+                    SetSliced(image, theme.roundedFrame, theme.iconPlaceholder);
+                    break;
+                case ImageRole.SliderFill:
+                    SetSliced(image, theme.roundedFrame, theme.accent);
+                    break;
                 case ImageRole.ButtonFace:
                     SkinButton(image, theme);
                     break;
                 case ImageRole.ButtonFill:
-                    image.enabled = false; // The button sprite already has its own face.
-                    break;
-                case ImageRole.PanelFrame:
-                case ImageRole.SoloPanel:
-                    SetSliced(image, theme.panelFrame, Color.white);
-                    break;
                 case ImageRole.PanelFill:
-                    SetSliced(image, style == PanelStyle.Dark ? theme.panelFillDark : theme.panelFillLight, Color.white);
-                    bool rarityRim = image.transform.parent.Find("RarityFrame") != null;
-                    Inset((RectTransform)image.transform, rarityRim ? RarityFillInset : theme.panelFillInset);
+                    image.enabled = false; // The gem / leather sprite already has its own face.
+                    break;
+                case ImageRole.Panel:
+                    SetSliced(image, theme.panel, Color.white);
+                    break;
+                case ImageRole.TitleBar:
+                    SetSliced(image, theme.titleBar, Color.white);
+                    break;
+                case ImageRole.CardFill:
+                    SetSliced(image, style == PanelStyle.Dark ? theme.panel : theme.parchment, Color.white);
+                    Inset((RectTransform)image.transform, theme.rarityRim);
                     break;
                 case ImageRole.RarityFrame:
                     SetSliced(image, theme.roundedFrame, image.color); // B tints it by rarity at runtime.
                     break;
                 case ImageRole.SelectedFrame:
-                case ImageRole.Checkmark:
                     SetSliced(image, theme.roundedFrame, theme.accent);
                     break;
                 case ImageRole.BarFrame:
-                    SetSliced(image, theme.roundedFrame, theme.barFrame);
+                    SetSliced(image, theme.barFrame, Color.white);
                     break;
                 case ImageRole.BarTrack:
                     SetSliced(image, theme.roundedFrame, theme.barTrack);
+                    break;
+                case ImageRole.SliderHandle:
+                    SetSimple(image, theme.sliderHandle, Color.white);
+                    break;
+                case ImageRole.CheckBox:
+                    SetSimple(image, theme.checkBox, Color.white);
+                    break;
+                case ImageRole.Checkmark:
+                    SetSimple(image, theme.checkmark, Color.white);
+                    Inset((RectTransform)image.transform, 0f); // The pack's ticked box covers the empty one exactly.
+                    break;
+                case ImageRole.StarOff:
+                    SetSimple(image, theme.star, theme.starOff);
+                    break;
+                case ImageRole.StarOn:
+                    SetSimple(image, theme.star, Color.white);
                     break;
                 case ImageRole.ScreenBackground:
                     SkinScreenBackground(image, theme);
@@ -267,14 +309,14 @@ namespace FateBastion.Editor.UI
         private static void SkinButton(Image face, UiTheme theme)
         {
             Button button = face.transform.parent.GetComponent<Button>();
-            bool primary = UiSkinRules.IsPrimaryButton(button.name, theme.primaryButtonNames);
-            SetSliced(face, primary ? theme.primaryButton : theme.button, Color.white);
+            Sprite normal = theme.button, hi = theme.buttonHi;
+            if (UiSkinRules.IsListed(button.name, theme.primaryButtonNames)) { normal = theme.primaryButton; hi = theme.primaryButtonHi; }
+            else if (UiSkinRules.IsListed(button.name, theme.dangerButtonNames)) { normal = theme.dangerButton; hi = theme.dangerButtonHi; }
+
+            SetSliced(face, normal, Color.white);
             button.transition = Selectable.Transition.SpriteSwap;
-            button.spriteState = new SpriteState
-            {
-                pressedSprite = primary ? theme.primaryButtonPressed : theme.buttonPressed,
-                disabledSprite = theme.buttonDisabled,
-            };
+            // Selected stays on the normal face: a clicked button keeps the selection and would otherwise stay lit.
+            button.spriteState = new SpriteState { highlightedSprite = hi, pressedSprite = hi, disabledSprite = theme.buttonDisabled };
             if (button.GetComponent<UiButtonJuice>() == null) button.gameObject.AddComponent<UiButtonJuice>();
         }
 
@@ -284,7 +326,7 @@ namespace FateBastion.Editor.UI
             {
                 image.sprite = theme.lobbyBackground;
                 image.type = Image.Type.Simple;
-                image.color = Color.white;
+                image.color = theme.lobbyTint;
                 // Fill the screen at any aspect (1366x768, ultrawide) without stretching the picture.
                 var fitter = image.GetComponent<AspectRatioFitter>();
                 if (fitter == null) fitter = image.gameObject.AddComponent<AspectRatioFitter>();
@@ -327,41 +369,33 @@ namespace FateBastion.Editor.UI
 
         private static void SkinText(TMP_Text text, PanelStyle style, UiTheme theme, Transform root)
         {
-            TextSurface surface = SurfaceOf(text.transform, root, theme, out bool onWood);
-            PanelStyle textStyle = onWood ? PanelStyle.Dark : style;
-            if (UiSkinRules.TryMapTextColor(text.color, surface, theme.Palette(textStyle), theme.AppliedPalette(textStyle), out Color color))
+            TextSurface surface = SurfaceOf(text.transform, root, style);
+            if (UiSkinRules.TryMapTextColor(text.color, surface, theme.Palette, theme.AppliedPalette, out Color color))
                 text.color = color;
 
-            // Text straight on the map or the lobby picture needs an outline to stay readable.
-            if (surface == TextSurface.World && text.font != null)
+            // Text on the busy gem faces, straight on the map or on the lobby picture needs an outline to stay readable.
+            if ((surface == TextSurface.World || surface == TextSurface.Button) && text.font != null)
             {
                 Material outline = LoadOrCreateOutlineMaterial(text.font, theme);
                 if (outline != null) text.fontSharedMaterial = outline;
             }
         }
 
-        /// <summary>Nearest thing behind a text: a layout button, a framed box, or nothing (the world / lobby picture).</summary>
-        private static TextSurface SurfaceOf(Transform text, Transform root, UiTheme theme, out bool onWood)
+        /// <summary>Nearest thing behind a text: a layout button, a leather box, a card, or nothing (the world / lobby picture).</summary>
+        private static TextSurface SurfaceOf(Transform text, Transform root, PanelStyle style)
         {
-            onWood = false;
             for (Transform t = text.parent; t != null; t = t.parent)
             {
                 Button button = t.GetComponent<Button>();
-                if (button != null && IsLayoutButton(button))
-                {
-                    return UiSkinRules.IsPrimaryButton(t.name, theme.primaryButtonNames) ? TextSurface.PrimaryButton : TextSurface.Button;
-                }
+                if (button != null && IsLayoutButton(button)) return TextSurface.Button;
 
                 // Bar text sits half on the coloured fill, half on the dark track: light text with an outline reads on both.
                 if (t.Find("Track") != null && t.Find("Fill") != null) return TextSurface.World;
 
-                bool framed = t.Find("Frame") != null || t.Find("RarityFrame") != null;
-                Transform background = t.Find("Background");
-                if (framed && background != null) return TextSurface.Panel;
-                if (background != null && t.GetComponent<Canvas>() == null && background.GetComponent<Image>() != null)
+                if (t.Find("Background") != null && t.GetComponent<Canvas>() == null)
                 {
-                    onWood = true; // A Background without frame is skinned as a solo wood strip (TopBar).
-                    return TextSurface.Panel;
+                    if (t.Find("RarityFrame") != null) return style == PanelStyle.Dark ? TextSurface.Leather : TextSurface.Parchment;
+                    return TextSurface.Leather; // Leather box (Frame + Background) or title bar (Background alone).
                 }
 
                 if (t == root || t.GetComponent<Canvas>() != null) break;
@@ -384,8 +418,9 @@ namespace FateBastion.Editor.UI
             }
 
             material.EnableKeyword("OUTLINE_ON");
-            material.SetFloat("_OutlineWidth", 0.18f);
-            material.SetColor("_OutlineColor", theme.worldOutline);
+            material.SetFloat("_OutlineWidth", theme.outlineWidth);
+            material.SetFloat("_FaceDilate", theme.outlineWidth * 0.4f); // Keeps thin glyphs from being eaten by the outline.
+            material.SetColor("_OutlineColor", theme.outline);
             material.EnableKeyword("UNDERLAY_ON");
             material.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0.6f));
             material.SetFloat("_UnderlayOffsetY", -0.6f);
@@ -402,6 +437,15 @@ namespace FateBastion.Editor.UI
             if (sprite == null) return;
             image.sprite = sprite;
             image.type = Image.Type.Sliced;
+            image.color = color;
+        }
+
+        private static void SetSimple(Image image, Sprite sprite, Color color)
+        {
+            if (sprite == null) return;
+            image.sprite = sprite;
+            image.type = Image.Type.Simple;
+            image.preserveAspect = true;
             image.color = color;
         }
 
