@@ -74,6 +74,89 @@ namespace FateBastion.Editor.Heroes
             return distance * longest / wanted;
         }
 
+        /// <summary>
+        /// Top band of the opaque silhouette for a portrait: rows from the top of the silhouette down to
+        /// <paramref name="fraction"/> of its height, and only the columns opaque within those rows. False if empty.
+        /// </summary>
+        public static bool TryGetPortraitRect(Color32[] pixels, int size, byte alphaThreshold, float fraction,
+            out RectInt rect)
+        {
+            rect = default;
+            if (!TryGetOpaqueRect(pixels, size, alphaThreshold, out RectInt full)) return false;
+            if (fraction >= 1f)
+            {
+                rect = full;
+                return true;
+            }
+
+            int top = full.yMax - 1;
+            int bottom = Mathf.Max(full.y, full.yMax - Mathf.CeilToInt(full.height * Mathf.Clamp(fraction, 0.01f, 1f)));
+            int minX = size, maxX = -1;
+            for (int y = bottom; y <= top; y++)
+            {
+                int row = y * size;
+                for (int x = 0; x < size; x++)
+                {
+                    if (pixels[row + x].a <= alphaThreshold) continue;
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                }
+            }
+
+            if (maxX < 0) return false;
+            rect = new RectInt(minX, bottom, maxX - minX + 1, top - bottom + 1);
+            return true;
+        }
+
+        /// <summary>
+        /// Draws a rim of <paramref name="color"/> <paramref name="width"/> pixels wide around the opaque silhouette,
+        /// behind it (the hero itself is unchanged). Alpha of the rim follows the nearest silhouette pixel's alpha.
+        /// </summary>
+        public static Color32[] AddOutline(Color32[] pixels, int size, int width, Color32 color)
+        {
+            if (width <= 0) return pixels;
+            var result = new Color32[pixels.Length];
+            int widthSquared = width * width;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    byte rim = 0;
+                    for (int dy = -width; dy <= width && rim < 255; dy++)
+                    {
+                        int sy = y + dy;
+                        if (sy < 0 || sy >= size) continue;
+                        for (int dx = -width; dx <= width; dx++)
+                        {
+                            int sx = x + dx;
+                            if (sx < 0 || sx >= size || dx * dx + dy * dy > widthSquared) continue;
+                            byte a = pixels[sy * size + sx].a;
+                            if (a > rim) rim = a;
+                        }
+                    }
+
+                    // Source-over: the hero pixel on top of the rim.
+                    Color32 top = pixels[y * size + x];
+                    float topA = top.a / 255f;
+                    float rimA = rim / 255f * (color.a / 255f) * (1f - topA);
+                    float outA = topA + rimA;
+                    if (outA <= 0f)
+                    {
+                        result[y * size + x] = default;
+                        continue;
+                    }
+
+                    result[y * size + x] = new Color32(
+                        (byte)Mathf.RoundToInt((top.r * topA + color.r * rimA) / outA),
+                        (byte)Mathf.RoundToInt((top.g * topA + color.g * rimA) / outA),
+                        (byte)Mathf.RoundToInt((top.b * topA + color.b * rimA) / outA),
+                        (byte)Mathf.RoundToInt(outA * 255f));
+                }
+            }
+
+            return result;
+        }
+
         /// <summary>Renderers that belong to the model itself; particles (rarity aura, buff icons) are left out.</summary>
         public static bool IsModelRenderer(Renderer renderer)
         {

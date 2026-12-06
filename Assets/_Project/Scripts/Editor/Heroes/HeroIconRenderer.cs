@@ -154,6 +154,26 @@ namespace FateBastion.Editor.Heroes
                     Capture(camera, rt, pixels, settings.size);
                 }
 
+                // Portrait: one more pass that frames only the top of the silhouette (head and torso); the rest of
+                // the body runs off the bottom edge. One pass only: after it the full silhouette is no longer visible.
+                if (settings.portraitFraction < 1f &&
+                    HeroIconFraming.TryGetPortraitRect(pixels.GetPixels32(), settings.size, OpaqueAlpha,
+                        settings.portraitFraction, out RectInt portrait))
+                {
+                    float refined = HeroIconFraming.RefineFromOpaqueRect(portrait, settings.size, distance,
+                        settings.fieldOfView, settings.distanceMultiplier, out Vector2 shift);
+                    target += camera.transform.right * shift.x + camera.transform.up * shift.y;
+                    camera.transform.position = target - camera.transform.forward * refined;
+                    Capture(camera, rt, pixels, settings.size);
+                }
+
+                if (settings.outlineWidth > 0)
+                {
+                    pixels.SetPixels32(HeroIconFraming.AddOutline(pixels.GetPixels32(), settings.size,
+                        settings.outlineWidth, settings.outlineColor));
+                    pixels.Apply();
+                }
+
                 return pixels.EncodeToPNG();
             }
             finally

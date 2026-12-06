@@ -200,6 +200,7 @@ namespace FateBastion.Editor.UI
                     SkinText(text, style, theme, root.transform);
                 }
 
+                ApplyDeckIconLayout(root.transform, theme);
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
                 return true;
             }
@@ -428,6 +429,59 @@ namespace FateBastion.Editor.UI
             EditorUtility.SetDirty(material);
             OutlineMaterials[font] = material;
             return material;
+        }
+
+        // ---------- Deck icons ----------
+
+        private const float DeckSlotIconLeft = 10f;
+        private const float DeckSlotIconRaise = 4f; // centre of the icon above the slot centre, clear of the bottom rim
+        private const float DeckSlotGap = 10f;      // icon to texts
+        private const float DeckPreviewPadding = 6f; // parchment visible around the icons
+
+        /// <summary>
+        /// Bigger deck icons: the HUD DeckSlot icon (texts beside it move right) and the Level Select deck preview, which
+        /// also gets a parchment strip behind it. Absolute values from the theme, so running the skin again is stable.
+        /// </summary>
+        private static void ApplyDeckIconLayout(Transform root, UiTheme theme)
+        {
+            if (root.name == "DeckSlot" && root.Find("Icon") is RectTransform icon)
+            {
+                float size = theme.deckSlotIconSize;
+                icon.sizeDelta = new Vector2(size, size);
+                icon.anchoredPosition = new Vector2(DeckSlotIconLeft, DeckSlotIconRaise);
+                float textLeft = DeckSlotIconLeft + size + DeckSlotGap;
+                foreach (string name in new[] { "NameText", "PriceText", "CountText" })
+                {
+                    if (!(root.Find(name) is RectTransform text)) continue;
+                    if (text.anchorMin.x != 0f || text.anchorMax.x != 1f) continue; // only texts stretched across the slot
+                    text.offsetMin = new Vector2(textLeft, text.offsetMin.y);
+                }
+            }
+
+            Transform preview = root.Find("Footer/DeckPreview");
+            if (preview == null) return;
+
+            float side = theme.deckPreviewIconSize;
+            for (int i = 0; i < preview.childCount; i++)
+            {
+                if (!preview.GetChild(i).name.StartsWith("DeckIcon_")) continue;
+                var element = preview.GetChild(i).GetComponent<LayoutElement>();
+                if (element == null) continue;
+                element.preferredWidth = side;
+                element.preferredHeight = side;
+            }
+
+            var layout = preview.GetComponent<HorizontalLayoutGroup>();
+            if (layout != null)
+            {
+                int pad = Mathf.RoundToInt(DeckPreviewPadding);
+                layout.padding = new RectOffset(pad, pad, pad, pad);
+            }
+
+            var backing = preview.GetComponent<Image>();
+            if (backing == null) backing = preview.gameObject.AddComponent<Image>();
+            backing.raycastTarget = false;
+            SetSliced(backing, theme.parchment, theme.deckPreviewBacking);
         }
 
         // ---------- Helpers ----------

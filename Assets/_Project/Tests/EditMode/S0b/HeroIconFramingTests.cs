@@ -123,5 +123,59 @@ namespace FateBastion.Tests.EditMode.S0b
                 Object.DestroyImmediate(go);
             }
         }
+
+        [Test]
+        public void TryGetPortraitRect_HalfFraction_KeepsTopHalfAndItsColumns()
+        {
+            // A "figure" 10 px tall: a 2 px wide head/torso (rows 5-9) over 6 px wide legs (rows 0-4).
+            const int size = 16;
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < 5; y++)
+                for (int x = 2; x < 8; x++) pixels[y * size + x] = new Color32(0, 0, 0, 255);
+            for (int y = 5; y < 10; y++)
+                for (int x = 4; x < 6; x++) pixels[y * size + x] = new Color32(0, 0, 0, 255);
+
+            Assert.IsTrue(HeroIconFraming.TryGetPortraitRect(pixels, size, 8, 0.5f, out RectInt rect));
+
+            Assert.AreEqual(new RectInt(4, 5, 2, 5), rect);
+        }
+
+        [Test]
+        public void TryGetPortraitRect_FullFraction_EqualsOpaqueRect()
+        {
+            const int size = 8;
+            var pixels = new Color32[size * size];
+            pixels[1 * size + 2] = new Color32(0, 0, 0, 255);
+            pixels[6 * size + 5] = new Color32(0, 0, 0, 255);
+
+            Assert.IsTrue(HeroIconFraming.TryGetPortraitRect(pixels, size, 8, 1f, out RectInt rect));
+
+            Assert.AreEqual(new RectInt(2, 1, 4, 6), rect);
+        }
+
+        [Test]
+        public void AddOutline_SinglePixel_DrawsRimAroundAndKeepsThePixel()
+        {
+            const int size = 9;
+            var pixels = new Color32[size * size];
+            var hero = new Color32(10, 20, 30, 255);
+            pixels[4 * size + 4] = hero;
+            var rim = new Color32(255, 240, 200, 255);
+
+            Color32[] result = HeroIconFraming.AddOutline(pixels, size, 2, rim);
+
+            Assert.AreEqual(hero, result[4 * size + 4], "The hero pixel stays on top.");
+            Assert.AreEqual(rim, result[4 * size + 6], "2 px away is inside the rim.");
+            Assert.AreEqual(rim, result[5 * size + 5], "Diagonal 1,1 is inside the round rim.");
+            Assert.AreEqual(0, result[4 * size + 7].a, "3 px away is outside the rim.");
+            Assert.AreEqual(0, result[6 * size + 6].a, "Diagonal 2,2 (2.8 px) is outside the round rim.");
+        }
+
+        [Test]
+        public void AddOutline_ZeroWidth_ReturnsInputUnchanged()
+        {
+            var pixels = new Color32[4];
+            Assert.AreSame(pixels, HeroIconFraming.AddOutline(pixels, 2, 0, new Color32(255, 255, 255, 255)));
+        }
     }
 }

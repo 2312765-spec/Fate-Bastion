@@ -105,6 +105,7 @@ namespace FateBastion.Editor.UI
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = camera;
             canvas.planeDistance = 5f;
+            FillSampleHeroIcons(root.transform);
 
             if (screen != null)
             {
@@ -121,6 +122,30 @@ namespace FateBastion.Editor.UI
             {
                 Transform target = FindDeep(root.transform, name);
                 if (target != null) target.gameObject.SetActive(true);
+            }
+        }
+
+        /// <summary>
+        /// Deck icons are filled by B's views at runtime; the picture borrows the rendered hero icons (in file order) so
+        /// their size and readability can be judged. Only the throw-away instance changes.
+        /// </summary>
+        private static void FillSampleHeroIcons(Transform root)
+        {
+            string[] guids = AssetDatabase.FindAssets("hero_ t:Sprite", new[] { "Assets/_Project/Art/Icons" });
+            if (guids.Length == 0) return;
+            System.Array.Sort(guids, (a, b) => string.CompareOrdinal(AssetDatabase.GUIDToAssetPath(a),
+                AssetDatabase.GUIDToAssetPath(b)));
+            int next = 0;
+            foreach (Image image in root.GetComponentsInChildren<Image>(true))
+            {
+                bool deckIcon = image.name.StartsWith("DeckIcon_") ||
+                                (image.name == "Icon" && image.transform.parent != null &&
+                                 image.transform.parent.name.StartsWith("DeckSlot"));
+                if (!deckIcon) continue;
+                image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(guids[next++ % guids.Length]));
+                image.type = Image.Type.Simple;
+                image.preserveAspect = true;
+                image.color = Color.white;
             }
         }
 

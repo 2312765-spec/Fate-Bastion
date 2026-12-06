@@ -71,6 +71,14 @@ namespace FateBastion.Editor.UI
         [Range(0f, 0.5f)] public float outlineWidth = 0.26f;
         public Color screenBackground = new Color32(0x2B, 0x21, 0x18, 0xFF);
 
+        [Header("Deck icons (heroes were hard to see at the layout's 64/72 px)")]
+        [Tooltip("Hero icon side in the HUD DeckSlot, px. The slot's texts move right to make room.")]
+        [Min(32f)] public float deckSlotIconSize = 80f;
+        [Tooltip("Hero icon side in the Level Select deck preview, px.")]
+        [Min(32f)] public float deckPreviewIconSize = 104f;
+        [Tooltip("Parchment strip behind the Level Select deck preview, so dark heroes stand out from the leather.")]
+        public Color deckPreviewBacking = new Color(1f, 1f, 1f, 0.9f);
+
         [HideInInspector] public bool hasAppliedPalette;
         [HideInInspector] public SkinPaletteData applied;
 
