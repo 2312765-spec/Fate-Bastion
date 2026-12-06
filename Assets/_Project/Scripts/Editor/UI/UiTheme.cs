@@ -74,10 +74,10 @@ namespace FateBastion.Editor.UI
         [Header("Deck icons (heroes were hard to see at the layout's 64/72 px)")]
         [Tooltip("Hero icon side in the HUD DeckSlot, px. The slot's texts move right to make room.")]
         [Min(32f)] public float deckSlotIconSize = 80f;
-        [Tooltip("Hero icon side in the Level Select deck preview, px.")]
-        [Min(32f)] public float deckPreviewIconSize = 104f;
-        [Tooltip("Parchment strip behind the Level Select deck preview, so dark heroes stand out from the leather.")]
-        public Color deckPreviewBacking = new Color(1f, 1f, 1f, 0.9f);
+        [Tooltip("Hero icon side in the Level Select deck preview, px (the footer is 120 px tall).")]
+        [Min(32f)] public float deckPreviewIconSize = 96f;
+        [Tooltip("Even gap between the Level Select deck preview icons, px.")]
+        [Min(0f)] public float deckPreviewSpacing = 36f;
 
         [HideInInspector] public bool hasAppliedPalette;
         [HideInInspector] public SkinPaletteData applied;

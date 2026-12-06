@@ -61,8 +61,8 @@ MonoBehaviour:
   outlineWidth: 0.26
   screenBackground: {r: 0.16862746, g: 0.12941177, b: 0.09411765, a: 1}
   deckSlotIconSize: 84
-  deckPreviewIconSize: 104
-  deckPreviewBacking: {r: 1, g: 1, b: 1, a: 0.9}
+  deckPreviewIconSize: 96
+  deckPreviewSpacing: 36
   hasAppliedPalette: 1
   applied:
     leatherText: {r: 1, g: 0.92156863, b: 0.78431374, a: 1}

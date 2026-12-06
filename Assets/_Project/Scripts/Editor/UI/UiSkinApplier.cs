@@ -436,7 +436,7 @@ namespace FateBastion.Editor.UI
         private const float DeckSlotIconLeft = 10f;
         private const float DeckSlotIconRaise = 4f; // centre of the icon above the slot centre, clear of the bottom rim
         private const float DeckSlotGap = 10f;      // icon to texts
-        private const float DeckPreviewPadding = 6f; // parchment visible around the icons
+        private const float DeckPreviewPadding = 12f; // gap between the "Deck" label and the first icon
 
         /// <summary>
         /// Bigger deck icons: the HUD DeckSlot icon (texts beside it move right) and the Level Select deck preview, which
@@ -471,17 +471,18 @@ namespace FateBastion.Editor.UI
                 element.preferredHeight = side;
             }
 
+            // Icons sit straight on the wooden footer (no parchment strip), evenly spaced and centred vertically.
             var layout = preview.GetComponent<HorizontalLayoutGroup>();
             if (layout != null)
             {
                 int pad = Mathf.RoundToInt(DeckPreviewPadding);
-                layout.padding = new RectOffset(pad, pad, pad, pad);
+                layout.padding = new RectOffset(pad, pad, 0, 0);
+                layout.spacing = theme.deckPreviewSpacing;
+                layout.childAlignment = TextAnchor.MiddleCenter;
             }
 
             var backing = preview.GetComponent<Image>();
-            if (backing == null) backing = preview.gameObject.AddComponent<Image>();
-            backing.raycastTarget = false;
-            SetSliced(backing, theme.parchment, theme.deckPreviewBacking);
+            if (backing != null) Object.DestroyImmediate(backing, true);
         }
 
         // ---------- Helpers ----------
