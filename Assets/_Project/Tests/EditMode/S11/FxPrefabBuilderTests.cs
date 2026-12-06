@@ -206,6 +206,13 @@ namespace FateBastion.Tests.EditMode.S11
                 // World-space sub-emitters (fireball trail, impact) spawn where the root particle is, checked below.
                 if (main.simulationSpace == ParticleSystemSimulationSpace.World) continue;
                 ParticleSystem.ShapeModule shape = system.shape;
+                // Landing layers (blast, burning circle) are sized by the radius, not the throw: centred on the aim point.
+                if (main.scalingMode == ParticleSystemScalingMode.Local)
+                {
+                    Assert.AreEqual(1f, system.transform.localPosition.z + shape.position.z, 0.01f, $"{prefabName}/{system.name}");
+                    continue;
+                }
+
                 float start = system.transform.localPosition.z + shape.position.z;
                 float life = main.startLifetime.constantMax;
                 float near = start;
@@ -229,27 +236,25 @@ namespace FateBastion.Tests.EditMode.S11
         }
 
         [Test]
-        public void Create_DragonLine_FireballCrossesTheFieldThenBursts()
+        public void Create_DragonLine_FireballLandsOnAimPointThenBurns()
         {
             Create();
 
-            // Ultimate of Long Vuong: the thrown ball travels z 0 -> 1 (the far end of the scaled field) and its death
-            // sub-emitters burst there; the strip only starts burning once the ball is on its way.
+            // Ultimate of Long Vuong: the thrown ball travels z 0 -> 1 (the aim point); the blast and the burning circle
+            // start there when it lands (start delay = flight time).
             var prefab = Load(FxPrefabBuilder.DragonLineName);
             var fireball = prefab.GetComponent<ParticleSystem>();
             float life = fireball.main.startLifetime.constantMax;
             Assert.AreEqual(1f, fireball.shape.position.z + fireball.velocityOverLifetime.z.constant * life, 0.01f);
             Assert.AreEqual(1, fireball.main.maxParticles);
 
-            int death = 0;
-            ParticleSystem.SubEmittersModule subEmitters = fireball.subEmitters;
-            for (int i = 0; i < subEmitters.subEmittersCount; i++)
-                if (subEmitters.GetSubEmitterType(i) == ParticleSystemSubEmitterType.Death) death++;
-            Assert.GreaterOrEqual(death, 1, "Impact burst at the end of the flight.");
+            var flash = prefab.transform.Find("ImpactFlash").GetComponent<ParticleSystem>();
+            Assert.AreEqual(life, flash.main.startDelay.constant, 0.01f, "Blast when the ball lands.");
 
             var flames = prefab.transform.Find("Flames").GetComponent<ParticleSystem>();
-            Assert.Greater(flames.main.startDelay.constant, 0f);
-            Assert.AreEqual(ParticleSystemScalingMode.Shape, flames.main.scalingMode);
+            Assert.AreEqual(life, flames.main.startDelay.constant, 0.01f);
+            Assert.AreEqual(1f, flames.transform.localPosition.z, 0.01f);
+            Assert.AreEqual(ParticleSystemScalingMode.Local, flames.main.scalingMode);
         }
 
         [Test]
@@ -412,8 +417,9 @@ namespace FateBastion.Tests.EditMode.S11
         {
             ParticleSystem.MainModule main = system.main;
             Assert.IsFalse(main.useUnscaledTime, $"{prefabName}/{system.name}: phải dùng thời gian có tỉ lệ.");
-            // Shape: only the emitter shape follows the transform scale (FX_Ult_DragonLine flames on a 5 x 9.6 m field).
-            Assert.That(main.scalingMode, Is.EqualTo(ParticleSystemScalingMode.Hierarchy).Or.EqualTo(ParticleSystemScalingMode.Shape),
+            // Shape/Local: FX_Ult_DragonLine's root is scaled non-uniformly (radius x 1 x throw distance); its layers opt out.
+            Assert.That(main.scalingMode, Is.EqualTo(ParticleSystemScalingMode.Hierarchy).Or.EqualTo(ParticleSystemScalingMode.Shape)
+                    .Or.EqualTo(ParticleSystemScalingMode.Local),
                 $"{prefabName}/{system.name}");
             Assert.LessOrEqual(main.maxParticles, MaxParticlesPerLayer, $"{prefabName}/{system.name}");
             Assert.IsNotNull(system.GetComponent<ParticleSystemRenderer>().sharedMaterial, $"{prefabName}/{system.name}");

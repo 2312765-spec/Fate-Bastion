@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: FateBastion.Skills::FateBastion.Skills.SkillData
   id: hero_nguoi_tuyet_zone
   displayName: "V\xF9ng Tuy\u1EBFt"
+  description: 
   icon: {fileID: 0}
   kind: 5
   aimMode: 0
@@ -33,6 +34,6 @@ MonoBehaviour:
   trigger: 0
   nthHit: 1
   animTrigger: 
-  vfx: {fileID: 1172027389065862300, guid: a197cb17e6d680d4c9580c8f71b110ce, type: 3}
+  vfx: {fileID: 6110738767743891321, guid: a197cb17e6d680d4c9580c8f71b110ce, type: 3}
   sfx: {fileID: 0}
   cameraShake: 0

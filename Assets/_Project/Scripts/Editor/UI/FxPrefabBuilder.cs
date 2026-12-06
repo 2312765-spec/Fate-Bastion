@@ -122,6 +122,8 @@ namespace FateBastion.Editor.UI
             // Shape scaling: the transform scale stretches only the emitter shape; particle size and speed stay in metres
             // (the Line field is scaled 5 x 9.6 m non-uniformly, which would squash billboards in Hierarchy mode).
             public bool ShapeScaling;
+            // Local scaling: only the layer's own transform scale applies, not its parents' (thrown-field burn layers).
+            public bool LocalScaling;
         }
 
         [MenuItem("Tools/FX/1. Create FX Prefabs")]
@@ -334,29 +336,30 @@ namespace FateBastion.Editor.UI
         private static int BuildOneShots(string folder, MaterialCache materials)
         {
             int created = 0;
+            // Hits: a big flash at body height plus a burst sized to read at the match camera distance.
             created += SaveLayers(folder, HitFireName, materials, HitLayers(new Color(1f, 0.55f, 0.15f),
                 new Layer
                 {
                     Name = "Sparks", Texture = FxTexture.Spark, Additive = true, Render = RenderKind.Stretched,
-                    Lifetime = new Vector2(0.35f, 0.6f), Speed = new Vector2(2.5f, 5f), Size = new Vector2(0.18f, 0.3f),
-                    Color = new Color(1f, 0.7f, 0.25f), Burst = 12, ShapeRadius = 0.15f, Gravity = 0.6f,
-                    Curve = SizeCurve.Shrink, MaxParticles = 16
+                    Lifetime = new Vector2(0.35f, 0.6f), Speed = new Vector2(3f, 6f), Size = new Vector2(0.3f, 0.45f),
+                    Color = new Color(1f, 0.7f, 0.25f), Burst = 16, ShapeRadius = 0.15f, Gravity = 0.6f,
+                    Curve = SizeCurve.Shrink, MaxParticles = 20
                 }));
             created += SaveLayers(folder, HitIceName, materials, HitLayers(new Color(0.55f, 0.85f, 1f),
                 new Layer
                 {
                     Name = "Shards", Texture = FxTexture.Star, Additive = true,
-                    Lifetime = new Vector2(0.45f, 0.7f), Speed = new Vector2(1.5f, 3f), Size = new Vector2(0.3f, 0.5f),
-                    Color = new Color(0.7f, 0.95f, 1f), Burst = 8, ShapeRadius = 0.15f, Gravity = 1f,
-                    Curve = SizeCurve.Shrink, MaxParticles = 12
+                    Lifetime = new Vector2(0.45f, 0.7f), Speed = new Vector2(1.5f, 3.5f), Size = new Vector2(0.5f, 0.8f),
+                    Color = new Color(0.7f, 0.95f, 1f), Burst = 12, ShapeRadius = 0.15f, Gravity = 1f,
+                    Curve = SizeCurve.Shrink, MaxParticles = 16
                 }));
             created += SaveLayers(folder, HitLightningName, materials, HitLayers(new Color(0.8f, 0.75f, 1f),
                 new Layer
                 {
                     Name = "Arcs", Texture = FxTexture.Spark, Additive = true, Render = RenderKind.Stretched,
-                    Lifetime = new Vector2(0.18f, 0.3f), Speed = new Vector2(5f, 8f), Size = new Vector2(0.12f, 0.2f),
-                    Color = new Color(0.85f, 0.8f, 1f), Burst = 10, ShapeRadius = 0.1f,
-                    Curve = SizeCurve.Shrink, MaxParticles = 14
+                    Lifetime = new Vector2(0.18f, 0.32f), Speed = new Vector2(6f, 10f), Size = new Vector2(0.25f, 0.4f),
+                    Color = new Color(0.9f, 0.85f, 1f), Burst = 16, ShapeRadius = 0.1f,
+                    Curve = SizeCurve.Shrink, MaxParticles = 20
                 }));
 
             created += SaveLayers(folder, EnemyDeathName, materials, new[]
@@ -437,7 +440,7 @@ namespace FateBastion.Editor.UI
                 new Color(0.75f, 0.7f, 1f),   // Lightning
                 new Color(1f, 0.95f, 0.8f)    // Arrow: thin pale streak
             };
-            float[] headSizes = { 0.45f, 0.4f, 0.4f, 0.2f };
+            float[] headSizes = ProjectileHeadSizes;
 
             int created = 0;
             // Preview scene: building the variants never dirties the scene the user has open.
@@ -463,8 +466,8 @@ namespace FateBastion.Editor.UI
                     AddLayer(instance.transform, new Layer
                     {
                         Name = "Trail", Texture = FxTexture.Glow, Additive = true, Loop = true, World = true, Duration = 1f,
-                        Lifetime = new Vector2(0.2f, 0.3f), Size = new Vector2(headSizes[i] * 0.6f, headSizes[i] * 0.6f),
-                        Color = colors[i], RateOverDistance = 25f, Curve = SizeCurve.Shrink, MaxParticles = 40
+                        Lifetime = new Vector2(0.25f, 0.35f), Size = new Vector2(headSizes[i] * 0.7f, headSizes[i] * 0.7f),
+                        Color = colors[i], RateOverDistance = 30f, Curve = SizeCurve.Shrink, MaxParticles = 40
                     }, materials);
                     instance.AddComponent<ParticleRestartOnEnable>();
 
@@ -545,8 +548,11 @@ namespace FateBastion.Editor.UI
         {
             var bodyHeight = new Vector3(0f, HitHeight, 0f);
             burst.Offset = bodyHeight;
-            return new[] { Flash(null, flashColor, 1.4f, 0.2f, bodyHeight), burst };
+            return new[] { Flash(null, flashColor, 2.4f, 0.25f, bodyHeight), burst };
         }
+
+        // Glow (circle_05) is bright on its middle ~45% only, so heads are about twice the visible size.
+        private static readonly float[] ProjectileHeadSizes = { 0.9f, 0.8f, 0.8f, 0.4f };
 
         private static Layer Flash(string layerName, Color color, float size, float lifetime, Vector3 offset) => new Layer
         {
@@ -611,7 +617,8 @@ namespace FateBastion.Editor.UI
             main.gravityModifier = layer.Gravity;
             main.simulationSpace = layer.World ? ParticleSystemSimulationSpace.World : ParticleSystemSimulationSpace.Local;
             // Hierarchy: the transform scale (meteor radius, aura radius) scales the whole effect.
-            main.scalingMode = layer.ShapeScaling ? ParticleSystemScalingMode.Shape : ParticleSystemScalingMode.Hierarchy;
+            main.scalingMode = layer.LocalScaling ? ParticleSystemScalingMode.Local
+                : layer.ShapeScaling ? ParticleSystemScalingMode.Shape : ParticleSystemScalingMode.Hierarchy;
             main.maxParticles = layer.MaxParticles > 0 ? layer.MaxParticles : 16;
             // Scaled time: ×2 plays twice as fast and pause freezes it, like the rest of the battle (CLAUDE.md 7).
             main.useUnscaledTime = false;
@@ -730,9 +737,13 @@ namespace FateBastion.Editor.UI
             return gradient;
         }
 
+        // Prefab names Tools/FX/8 rebuilds in place (overwriting keeps the prefab GUID); empty otherwise.
+        private static readonly HashSet<string> RebuildNames = new HashSet<string>();
+
         private static bool Exists(string path)
         {
             if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) return false;
+            if (RebuildNames.Contains(System.IO.Path.GetFileNameWithoutExtension(path))) return false;
             Debug.Log($"[FX] {path} already exists; not overwritten. Delete it first to rebuild.");
             return true;
         }

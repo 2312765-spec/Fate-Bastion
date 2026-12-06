@@ -20,6 +20,8 @@ namespace FateBastion.Skills
         // A hero can overlap its passive and Ultimate VFX; copies are created during HeroPool.Prewarm.
         private const int SkillVfxPrewarmCount = 4;
         private const int MaxActiveSkillVfx = SkillVfxPrewarmCount * 2;
+        // Keeps a thrown-field effect from collapsing when the aim point is at the hero's feet (scale z = 0).
+        private const float MinThrowDistance = 0.5f;
 
         private struct ActiveSkillVfx
         {
@@ -84,6 +86,7 @@ namespace FateBastion.Skills
         private float _pendingRemaining;
         private float _pendingMultiplier;
         private bool _pendingBasicAttack;
+        private bool _pendingVfxPlayed;
         private float _buffRefreshTimer;
         private bool _hasAppliedBuffs;
         private bool _reportedMissingProjectile;
@@ -262,6 +265,9 @@ namespace FateBastion.Skills
                 _pendingRemaining = skill.castDelay;
                 _pendingMultiplier = skill.damageMultiplier;
                 _pendingBasicAttack = false;
+                // The effect shows the wind-up (Long Vuong's thrown fireball flies during castDelay), so it starts now.
+                PlaySkillVfx(skill, aimPoint, _context.Position);
+                _pendingVfxPlayed = true;
                 return true;
             }
 
@@ -282,6 +288,7 @@ namespace FateBastion.Skills
             _pendingOrigin = default;
             _pendingRemaining = 0f;
             _pendingBasicAttack = false;
+            _pendingVfxPlayed = false;
             _buffRefreshTimer = 0f;
             ClearActiveFields();
             ClearActiveSkillVfx();
@@ -477,11 +484,20 @@ namespace FateBastion.Skills
 
         private bool ExecuteSkillNow(SkillData skill, EnemyController target, Vector3 aimPoint, Vector3 origin)
         {
+            bool vfxPlayed = _pendingVfxPlayed;
+            _pendingVfxPlayed = false;
             ISkillExecutor executor = GetExecutor(skill.kind);
             if (executor == null || !executor.ExecuteActive(this, skill, target, aimPoint, origin)) return false;
-            PlaySkillVfx(skill, aimPoint, origin);
+            if (!vfxPlayed) PlaySkillVfx(skill, aimPoint, origin);
             return true;
         }
+
+        /// <summary>
+        /// Zone + GroundPoint is a field thrown onto the aim point (Long Vuong's Ultimate); Zone + Auto stays around the
+        /// hero (Nguoi Tuyet's snow field).
+        /// </summary>
+        private static bool IsZoneAtAimPoint(SkillData skill) =>
+            skill.kind == SkillKind.Zone && skill.aimMode == AimMode.GroundPoint;
 
         private bool StartField(SkillData skill, Vector3 aimPoint, Vector3 origin)
         {
@@ -567,7 +583,7 @@ namespace FateBastion.Skills
             if (enemyManager == null) return false;
 
             IReadOnlyList<EnemyController> enemies = enemyManager.ActiveEnemies;
-            if (skill.kind == SkillKind.Zone)
+            if (skill.kind == SkillKind.Zone && !IsZoneAtAimPoint(skill))
             {
                 point = _context.Position;
                 float radiusSquared = skill.radius * skill.radius;
@@ -989,7 +1005,8 @@ namespace FateBastion.Skills
             {
                 Skill = skill,
                 Instance = instance,
-                Remaining = skill.duration,
+                // Started at the beginning of castDelay (see TryCast), so it lives through the delay and the field.
+                Remaining = skill.duration + Mathf.Max(0f, skill.castDelay),
                 Timed = timed
             };
         }
@@ -1058,6 +1075,12 @@ namespace FateBastion.Skills
             {
                 case SkillKind.AreaAtPoint:
                     scale = Vector3.one * skill.radius;
+                    break;
+                case SkillKind.Zone when IsZoneAtAimPoint(skill):
+                    // Prefab space: thrower at z = 0, field centre at z = 1, so only z is scaled (by the throw distance);
+                    // x and y stay 1 so billboards are not squashed. The burn layers size themselves to the radius.
+                    position = origin;
+                    scale = new Vector3(1f, 1f, Mathf.Max(MinThrowDistance, direction.magnitude));
                     break;
                 case SkillKind.Zone:
                     position = origin;
@@ -1287,7 +1310,7 @@ namespace FateBastion.Skills
             public bool ExecuteActive(SkillRunner runner, SkillData skill, EnemyController target,
                 Vector3 aimPoint, Vector3 origin)
             {
-                return runner.StartField(skill, aimPoint, origin);
+                return runner.StartField(skill, aimPoint, IsZoneAtAimPoint(skill) ? aimPoint : origin);
             }
         }
 
