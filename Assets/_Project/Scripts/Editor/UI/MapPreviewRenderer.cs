@@ -50,14 +50,63 @@ namespace FateBastion.Editor.UI
 
         public static void Render(string mapPath, string outputFolder)
         {
+            Directory.CreateDirectory(outputFolder);
+            if (RenderShots(mapPath, Shots, Width, Height, shot => Path.Combine(outputFolder, "map_" + shot.Name + ".png")))
+                Debug.Log($"[Map Preview] {Shots.Length} images written to {outputFolder}.");
+        }
+
+        // ---------- Lobby background (S10 UI skin) ----------
+
+        public const string LobbyBackgroundPath = "Assets/_Project/Art/UI/Lobby_Background.png";
+        private const int LobbyWidth = 1920;
+        private const int LobbyHeight = 1080;
+
+        // High three-quarter view over the path towards the castle; the lobby panels cover the centre, so the castle sits
+        // left of centre. C moves it here if the picture needs another framing.
+        private static readonly Shot LobbyShot = new Shot
+        {
+            Name = "lobby", Position = new Vector3(-30f, 24f, -46f), LookAt = new Vector3(-6f, 0f, -2f), Fov = 50f, NoFog = true,
+        };
+
+        /// <summary>
+        /// Tools > UI > Render Lobby Background: renders Map_Level1 at 1920x1080 into Art/UI/Lobby_Background.png, imports it
+        /// as a sprite and puts it in UiTheme. Run Apply UI Skin afterwards to use it.
+        /// </summary>
+        [MenuItem("Tools/UI/Render Lobby Background")]
+        public static void RenderLobbyBackgroundFromMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if (!RenderShots(MapDresser.MapPath, new[] { LobbyShot }, LobbyWidth, LobbyHeight, _ => LobbyBackgroundPath)) return;
+
+            AssetDatabase.ImportAsset(LobbyBackgroundPath, ImportAssetOptions.ForceUpdate);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(LobbyBackgroundPath);
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.mipmapEnabled = false;
+            importer.maxTextureSize = 2048;
+            importer.SaveAndReimport();
+
+            var theme = AssetDatabase.LoadAssetAtPath<UiTheme>(UiSkinApplier.ThemePath);
+            if (theme != null)
+            {
+                theme.lobbyBackground = AssetDatabase.LoadAssetAtPath<Sprite>(LobbyBackgroundPath);
+                EditorUtility.SetDirty(theme);
+                AssetDatabase.SaveAssets();
+            }
+
+            Debug.Log($"[Lobby Background] Written to {LobbyBackgroundPath}. Run Tools > UI > Apply UI Skin to use it.");
+            EditorGUIUtility.PingObject(AssetDatabase.LoadAssetAtPath<Texture2D>(LobbyBackgroundPath));
+        }
+
+        private static bool RenderShots(string mapPath, Shot[] shots, int width, int height, System.Func<Shot, string> pathFor)
+        {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(mapPath);
             if (prefab == null)
             {
                 Debug.LogError($"[Map Preview] {mapPath} not found.");
-                return;
+                return false;
             }
 
-            Directory.CreateDirectory(outputFolder);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             RenderSettings.skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
             var map = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
@@ -69,12 +118,12 @@ namespace FateBastion.Editor.UI
             var camera = cameraGo.AddComponent<Camera>();
             camera.clearFlags = CameraClearFlags.Skybox;
             camera.farClipPlane = 400f;
-            var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
-            var pixels = new Texture2D(Width, Height, TextureFormat.RGB24, false);
+            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            var pixels = new Texture2D(width, height, TextureFormat.RGB24, false);
             try
             {
                 camera.targetTexture = rt;
-                foreach (Shot shot in Shots)
+                foreach (Shot shot in shots)
                 {
                     camera.fieldOfView = shot.Fov;
                     // Fog is tuned for the close third-person camera; the overview shots would be washed out.
@@ -86,10 +135,10 @@ namespace FateBastion.Editor.UI
                     else camera.Render();
 
                     RenderTexture.active = rt;
-                    pixels.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+                    pixels.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                     pixels.Apply();
                     RenderTexture.active = null;
-                    File.WriteAllBytes(Path.Combine(outputFolder, "map_" + shot.Name + ".png"), pixels.EncodeToPNG());
+                    File.WriteAllBytes(pathFor(shot), pixels.EncodeToPNG());
                 }
             }
             finally
@@ -99,7 +148,7 @@ namespace FateBastion.Editor.UI
                 Object.DestroyImmediate(pixels);
             }
 
-            Debug.Log($"[Map Preview] {Shots.Length} images written to {outputFolder}.");
+            return true;
         }
     }
 }
