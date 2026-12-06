@@ -27,6 +27,17 @@ namespace FateBastion.Editor.Heroes
         [Tooltip("Aim point as a fraction of the model height (0 = feet, 1 = top).")]
         [Range(0f, 1f)] public float lookAtHeight = 0.55f;
 
+        [Tooltip("Part of the drawn silhouette kept, from the top: 1 = full body, 0.55 = head and torso (portrait). " +
+                 "Small deck slots read a portrait far better than a tall full-body figure.")]
+        [Range(0.3f, 1f)] public float portraitFraction = 1f;
+
+        [Header("Outline")]
+        [Tooltip("Light rim drawn around the silhouette, in pixels at the icon size; 0 = none. Keeps dark heroes " +
+                 "readable on the dark leather UI.")]
+        [Min(0)] public int outlineWidth = 0;
+
+        public Color outlineColor = new Color(1f, 0.94f, 0.78f, 1f);
+
         [Header("Lights")]
         public Vector3 keyLightEuler = new Vector3(40f, -30f, 0f);
         public float keyLightIntensity = 1.2f;

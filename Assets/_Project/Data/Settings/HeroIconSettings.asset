@@ -18,6 +18,9 @@ MonoBehaviour:
   fieldOfView: 25
   distanceMultiplier: 1.08
   lookAtHeight: 0.55
+  portraitFraction: 0.55
+  outlineWidth: 5
+  outlineColor: {r: 1, g: 0.94, b: 0.78, a: 1}
   keyLightEuler: {x: 40, y: -30, z: 0}
   keyLightIntensity: 1.2
   fillLightEuler: {x: 340, y: 160, z: 0}
