@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: FateBastion.Skills::FateBastion.Skills.SkillData
   id: hero_long_vuong_ultimate
   displayName: "R\u1ED3ng Thi\xEAng Gi\xE1ng Th\u1EBF"
-  description: "Bay l\xEAn v\xE0 phun l\u1EEDa d\u1ECDc \u0111o\u1EA1n \u0111\u01B0\u1EDDng g\u1EA7n nh\u1EA5t trong 5 gi\xE2y."
+  description: "Gi\u01A1 hai tay n\xE9m c\u1EA7u l\u1EEDa kh\u1ED5ng l\u1ED3, thi\xEAu
+    d\u1EA3i \u0111\u1EA5t d\xE0i 9,6 m tr\u01B0\u1EDBc m\u1EB7t trong 5 gi\xE2y."
   icon: {fileID: 0}
   kind: 4
   aimMode: 0
@@ -22,7 +23,7 @@ MonoBehaviour:
   damageType: 1
   status: {fileID: 0}
   radius: 0
-  length: 5
+  length: 9.6
   width: 5
   projectileSpeed: 20
   duration: 5

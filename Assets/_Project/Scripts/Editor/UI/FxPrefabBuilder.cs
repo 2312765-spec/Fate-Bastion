@@ -118,6 +118,10 @@ namespace FateBastion.Editor.UI
             public float TrailLifetime;
             public bool FixedRotation;
             public bool NoFade;
+            public float StartDelay;
+            // Shape scaling: the transform scale stretches only the emitter shape; particle size and speed stay in metres
+            // (the Line field is scaled 5 x 9.6 m non-uniformly, which would squash billboards in Hierarchy mode).
+            public bool ShapeScaling;
         }
 
         [MenuItem("Tools/FX/1. Create FX Prefabs")]
@@ -596,7 +600,7 @@ namespace FateBastion.Editor.UI
             main.duration = Mathf.Max(0.05f, layer.Duration > 0f ? layer.Duration : 0.1f);
             main.loop = layer.Loop;
             main.playOnAwake = true;
-            main.startDelay = 0f;
+            main.startDelay = layer.StartDelay;
             main.startLifetime = new ParticleSystem.MinMaxCurve(layer.Lifetime.x, layer.Lifetime.y);
             main.startSpeed = new ParticleSystem.MinMaxCurve(layer.Speed.x, layer.Speed.y);
             main.startSize = new ParticleSystem.MinMaxCurve(layer.Size.x, layer.Size.y);
@@ -607,7 +611,7 @@ namespace FateBastion.Editor.UI
             main.gravityModifier = layer.Gravity;
             main.simulationSpace = layer.World ? ParticleSystemSimulationSpace.World : ParticleSystemSimulationSpace.Local;
             // Hierarchy: the transform scale (meteor radius, aura radius) scales the whole effect.
-            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            main.scalingMode = layer.ShapeScaling ? ParticleSystemScalingMode.Shape : ParticleSystemScalingMode.Hierarchy;
             main.maxParticles = layer.MaxParticles > 0 ? layer.MaxParticles : 16;
             // Scaled time: ×2 plays twice as fast and pause freezes it, like the rest of the battle (CLAUDE.md 7).
             main.useUnscaledTime = false;

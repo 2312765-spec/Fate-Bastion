@@ -203,6 +203,8 @@ namespace FateBastion.Tests.EditMode.S11
             foreach (ParticleSystem system in Load(prefabName).GetComponentsInChildren<ParticleSystem>(true))
             {
                 ParticleSystem.MainModule main = system.main;
+                // World-space sub-emitters (fireball trail, impact) spawn where the root particle is, checked below.
+                if (main.simulationSpace == ParticleSystemSimulationSpace.World) continue;
                 ParticleSystem.ShapeModule shape = system.shape;
                 float start = system.transform.localPosition.z + shape.position.z;
                 float life = main.startLifetime.constantMax;
@@ -224,6 +226,30 @@ namespace FateBastion.Tests.EditMode.S11
                 Assert.GreaterOrEqual(near, -0.01f, $"{prefabName}/{system.name}");
                 Assert.LessOrEqual(far, 1.01f, $"{prefabName}/{system.name}");
             }
+        }
+
+        [Test]
+        public void Create_DragonLine_FireballCrossesTheFieldThenBursts()
+        {
+            Create();
+
+            // Ultimate of Long Vuong: the thrown ball travels z 0 -> 1 (the far end of the scaled field) and its death
+            // sub-emitters burst there; the strip only starts burning once the ball is on its way.
+            var prefab = Load(FxPrefabBuilder.DragonLineName);
+            var fireball = prefab.GetComponent<ParticleSystem>();
+            float life = fireball.main.startLifetime.constantMax;
+            Assert.AreEqual(1f, fireball.shape.position.z + fireball.velocityOverLifetime.z.constant * life, 0.01f);
+            Assert.AreEqual(1, fireball.main.maxParticles);
+
+            int death = 0;
+            ParticleSystem.SubEmittersModule subEmitters = fireball.subEmitters;
+            for (int i = 0; i < subEmitters.subEmittersCount; i++)
+                if (subEmitters.GetSubEmitterType(i) == ParticleSystemSubEmitterType.Death) death++;
+            Assert.GreaterOrEqual(death, 1, "Impact burst at the end of the flight.");
+
+            var flames = prefab.transform.Find("Flames").GetComponent<ParticleSystem>();
+            Assert.Greater(flames.main.startDelay.constant, 0f);
+            Assert.AreEqual(ParticleSystemScalingMode.Shape, flames.main.scalingMode);
         }
 
         [Test]
@@ -386,7 +412,9 @@ namespace FateBastion.Tests.EditMode.S11
         {
             ParticleSystem.MainModule main = system.main;
             Assert.IsFalse(main.useUnscaledTime, $"{prefabName}/{system.name}: phải dùng thời gian có tỉ lệ.");
-            Assert.AreEqual(ParticleSystemScalingMode.Hierarchy, main.scalingMode, $"{prefabName}/{system.name}");
+            // Shape: only the emitter shape follows the transform scale (FX_Ult_DragonLine flames on a 5 x 9.6 m field).
+            Assert.That(main.scalingMode, Is.EqualTo(ParticleSystemScalingMode.Hierarchy).Or.EqualTo(ParticleSystemScalingMode.Shape),
+                $"{prefabName}/{system.name}");
             Assert.LessOrEqual(main.maxParticles, MaxParticlesPerLayer, $"{prefabName}/{system.name}");
             Assert.IsNotNull(system.GetComponent<ParticleSystemRenderer>().sharedMaterial, $"{prefabName}/{system.name}");
         }

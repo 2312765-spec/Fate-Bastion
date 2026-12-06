@@ -258,34 +258,7 @@ namespace FateBastion.Editor.UI
                 }
             });
 
-            // Fire wall over the Line field (x in [-0.5, 0.5], z in [0, 1]) for its duration.
-            var lineCentre = new Vector3(0f, GroundLift, 0.5f);
-            var lineArea = new Vector3(1f, 0.05f, 1f);
-            created += SaveLayers(folder, DragonLineName, materials, new[]
-            {
-                new Layer
-                {
-                    Name = DragonLineName, Texture = FxTexture.Flame, Additive = true, Loop = true, Duration = 1f,
-                    Shape = ShapeKind.Box, ShapeScale = lineArea, Velocity = new Vector3(0f, 1.5f, 0f), Rate = 40f,
-                    Lifetime = new Vector2(0.5f, 0.8f), Size = new Vector2(0.5f, 0.9f), Color = new Color(1f, 0.45f, 0.1f),
-                    Curve = SizeCurve.Shrink, MaxParticles = 40, Offset = lineCentre
-                },
-                new Layer
-                {
-                    Name = "Embers", Texture = FxTexture.Spark, Additive = true, Render = RenderKind.Stretched, Loop = true,
-                    Duration = 1f, Shape = ShapeKind.Box, ShapeScale = lineArea, Velocity = new Vector3(0f, 2.5f, 0f),
-                    Rate = 25f, Lifetime = new Vector2(0.4f, 0.7f), Size = new Vector2(0.05f, 0.1f),
-                    Color = new Color(1f, 0.8f, 0.3f), Curve = SizeCurve.Shrink, MaxParticles = 30, Offset = lineCentre
-                },
-                new Layer
-                {
-                    Name = "Glow", Texture = FxTexture.Glow, Additive = true, Render = RenderKind.Flat, Loop = true,
-                    Duration = 1f, Shape = ShapeKind.Box, ShapeScale = lineArea, Rate = 6f, Lifetime = new Vector2(1f, 1f),
-                    Size = new Vector2(0.6f, 0.8f), Color = new Color(1f, 0.4f, 0.1f, 0.5f), MaxParticles = 8,
-                    Offset = lineCentre
-                }
-            });
-
+            created += BuildDragonLine(folder, materials, overwrite: false);
             return created;
         }
 
@@ -357,6 +330,147 @@ namespace FateBastion.Editor.UI
             });
 
             return created;
+        }
+
+        [MenuItem("Tools/FX/7. Rebuild Dragon Line (overwrite)")]
+        public static void RebuildDragonLineFromMenu()
+        {
+            if (Shader.Find(ParticleShader) == null)
+            {
+                Debug.LogError("[FX] URP particle shader not found; Dragon Line not rebuilt.");
+                return;
+            }
+
+            BuildDragonLine(PrefabFolder, new MaterialCache(MaterialFolder, TextureFolder), overwrite: true);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[FX] {DragonLineName} rebuilt in {PrefabFolder}.");
+        }
+
+        // Long Vuong's Ultimate (Line field, SkillRunner scales the root to width x 1 x length, +Z towards the enemies).
+        // Matches the clip (both hands raised, then a throw): a fireball leaves the hands, flies to the far end of the
+        // field and bursts, and the whole strip erupts in tall flames, smoke and embers for the field's duration.
+        // Prefab space: the field is x in [-0.5, 0.5], z in [0, 1]; y is in metres (the root's y scale is 1).
+        private const float DragonThrowHeight = 1.8f;  // hands raised above the head
+        private const float DragonFlightSeconds = 0.45f;
+        // Root loop length: one throw per cast. SkillRunner releases the effect after SkillData.duration (5 s).
+        private const float DragonBurnSeconds = 5f;
+
+        private static int BuildDragonLine(string folder, MaterialCache materials, bool overwrite)
+        {
+            string path = GetPrefabPath(folder, DragonLineName);
+            if (!overwrite && Exists(path)) return 0;
+
+            var fieldCentre = new Vector3(0f, GroundLift, 0.5f);
+            var fieldArea = new Vector3(1f, 0.05f, 1f);
+            var flight = new Vector3(0f, (0.4f - DragonThrowHeight) / DragonFlightSeconds, 1f / DragonFlightSeconds);
+            var root = new GameObject(DragonLineName);
+            try
+            {
+                // Hierarchy scaling on the fireball only: its local path (z 0 -> 1) then spans the whole field length.
+                ConfigureLayer(root, new Layer
+                {
+                    Name = DragonLineName, Texture = FxTexture.Glow, Additive = true, Velocity = flight,
+                    Lifetime = new Vector2(DragonFlightSeconds, DragonFlightSeconds), Size = new Vector2(2.6f, 2.6f),
+                    Color = new Color(1f, 0.8f, 0.35f), Burst = 1, MaxParticles = 1, NoFade = true,
+                    Offset = new Vector3(0f, DragonThrowHeight, 0f), Duration = DragonBurnSeconds, Loop = true
+                }, materials, isRoot: true);
+                var fireball = root.GetComponent<ParticleSystem>();
+
+                // Birth sub-emitters (follow the ball, world space so the trail stays behind it).
+                var trail = AddDragonLayer(root.transform, new Layer
+                {
+                    Name = "FireballCore", Loop = true, Texture = FxTexture.Flame, Additive = true, World = true, ShapeScaling = true,
+                    Duration = DragonFlightSeconds, Rate = 80f, ShapeRadius = 0.25f, Speed = new Vector2(0f, 0.4f),
+                    Lifetime = new Vector2(0.25f, 0.4f), Size = new Vector2(2f, 3f), Color = new Color(1f, 0.5f, 0.12f),
+                    Curve = SizeCurve.Shrink, MaxParticles = 40
+                }, materials);
+                var smokeTrail = AddDragonLayer(root.transform, new Layer
+                {
+                    Name = "SmokeTrail", Loop = true, Texture = FxTexture.Smoke, World = true, ShapeScaling = true,
+                    Duration = DragonFlightSeconds, Rate = 30f, ShapeRadius = 0.25f, Lifetime = new Vector2(0.5f, 0.8f),
+                    Size = new Vector2(0.6f, 1f), Color = new Color(0.2f, 0.14f, 0.1f, 0.6f), Curve = SizeCurve.Grow,
+                    MaxParticles = 30
+                }, materials);
+
+                // Death sub-emitter: the burst where the ball lands.
+                var impact = AddDragonLayer(root.transform, new Layer
+                {
+                    Name = "Impact", Loop = true, Texture = FxTexture.Glow, Additive = true, World = true, ShapeScaling = true,
+                    Burst = 30, ShapeRadius = 0.6f, Speed = new Vector2(3f, 6f), Lifetime = new Vector2(0.4f, 0.7f),
+                    Size = new Vector2(2f, 3.5f), Color = new Color(1f, 0.55f, 0.15f), Curve = SizeCurve.Shrink,
+                    MaxParticles = 30
+                }, materials);
+                var flash = AddDragonLayer(root.transform, new Layer
+                {
+                    Name = "ImpactFlash", Loop = true, Texture = FxTexture.Glow, Additive = true, World = true, ShapeScaling = true,
+                    Burst = 1, Lifetime = new Vector2(0.3f, 0.3f), Size = new Vector2(10f, 10f),
+                    Color = new Color(1f, 0.6f, 0.2f, 1f), Curve = SizeCurve.Grow, MaxParticles = 1
+                }, materials);
+
+                ParticleSystem.SubEmittersModule subEmitters = fireball.subEmitters;
+                subEmitters.enabled = true;
+                subEmitters.AddSubEmitter(trail, ParticleSystemSubEmitterType.Birth, ParticleSystemSubEmitterProperties.InheritNothing);
+                subEmitters.AddSubEmitter(smokeTrail, ParticleSystemSubEmitterType.Birth, ParticleSystemSubEmitterProperties.InheritNothing);
+                subEmitters.AddSubEmitter(impact, ParticleSystemSubEmitterType.Death, ParticleSystemSubEmitterProperties.InheritNothing);
+                subEmitters.AddSubEmitter(flash, ParticleSystemSubEmitterType.Death, ParticleSystemSubEmitterProperties.InheritNothing);
+
+                // The strip burns once the ball has passed: bright cores, flame tongues on top, glow on the ground,
+                // embers and smoke. flame_03 alone is a faint wisp, so the glow blobs carry the brightness. Max 40
+                // particles a layer (FxPrefabBuilderTests), so the strip is covered with big particles instead of many.
+                float burnStart = DragonFlightSeconds * 0.6f;
+                AddDragonLayer(root.transform, new Layer
+                {
+                    Name = "Flames", Texture = FxTexture.Glow, Additive = true, Loop = true, ShapeScaling = true,
+                    Duration = 1f, StartDelay = burnStart, Shape = ShapeKind.Box, ShapeScale = fieldArea,
+                    Velocity = new Vector3(0f, 1.6f, 0f), Rate = 50f, Lifetime = new Vector2(0.55f, 0.8f),
+                    Size = new Vector2(2.6f, 3.6f), Color = new Color(1f, 0.42f, 0.08f), Curve = SizeCurve.Pulse,
+                    MaxParticles = 40, Offset = fieldCentre + new Vector3(0f, 0.4f, 0f)
+                }, materials);
+                AddDragonLayer(root.transform, new Layer
+                {
+                    Name = "FlameTongues", Texture = FxTexture.Flame, Additive = true, Loop = true, ShapeScaling = true,
+                    Duration = 1f, StartDelay = burnStart, Shape = ShapeKind.Box, ShapeScale = fieldArea,
+                    Velocity = new Vector3(0f, 2.4f, 0f), Rate = 50f, Lifetime = new Vector2(0.5f, 0.75f),
+                    Size = new Vector2(3f, 4.2f), Color = new Color(1f, 0.75f, 0.35f), Curve = SizeCurve.Pulse,
+                    MaxParticles = 40, Offset = fieldCentre + new Vector3(0f, 0.8f, 0f)
+                }, materials);
+                AddDragonLayer(root.transform, new Layer
+                {
+                    Name = "Glow", Texture = FxTexture.Glow, Additive = true, Render = RenderKind.Flat, Loop = true,
+                    ShapeScaling = true, Duration = 1f, StartDelay = burnStart, Shape = ShapeKind.Box,
+                    ShapeScale = fieldArea, Rate = 16f, Lifetime = new Vector2(0.9f, 1.1f), Size = new Vector2(6f, 8f),
+                    Color = new Color(1f, 0.35f, 0.05f, 0.9f), MaxParticles = 20, Offset = fieldCentre
+                }, materials);
+                AddDragonLayer(root.transform, new Layer
+                {
+                    Name = "Embers", Texture = FxTexture.Spark, Additive = true, Render = RenderKind.Stretched, Loop = true,
+                    ShapeScaling = true, Duration = 1f, StartDelay = burnStart, Shape = ShapeKind.Box,
+                    ShapeScale = fieldArea, Velocity = new Vector3(0f, 3.5f, 0f), Rate = 45f,
+                    Lifetime = new Vector2(0.5f, 0.85f), Size = new Vector2(0.1f, 0.18f), Color = new Color(1f, 0.85f, 0.35f),
+                    Curve = SizeCurve.Shrink, MaxParticles = 40, Offset = fieldCentre
+                }, materials);
+                AddDragonLayer(root.transform, new Layer
+                {
+                    Name = "Smoke", Texture = FxTexture.Smoke, Loop = true, ShapeScaling = true, Duration = 1f,
+                    StartDelay = burnStart, Shape = ShapeKind.Box, ShapeScale = fieldArea,
+                    Velocity = new Vector3(0f, 1.4f, 0f), Rate = 16f, Lifetime = new Vector2(1.4f, 2f),
+                    Size = new Vector2(3f, 4.5f), Color = new Color(0.16f, 0.12f, 0.09f, 0.55f), Curve = SizeCurve.Grow,
+                    MaxParticles = 32, Offset = fieldCentre + new Vector3(0f, 2f, 0f)
+                }, materials);
+
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                return 1;
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        private static ParticleSystem AddDragonLayer(Transform parent, Layer layer, MaterialCache materials)
+        {
+            AddLayer(parent, layer, materials);
+            return parent.Find(layer.Name).GetComponent<ParticleSystem>();
         }
 
         [MenuItem("Tools/FX/6. Rebuild Meteor Fall (overwrite)")]
