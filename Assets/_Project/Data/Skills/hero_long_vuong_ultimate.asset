@@ -29,7 +29,7 @@ MonoBehaviour:
   projectileSpeed: 20
   duration: 5
   cooldown: 0
-  castDelay: 0.8
+  castDelay: 1.6
   buffType: 0
   buffValue: 0
   buffRadius: 0

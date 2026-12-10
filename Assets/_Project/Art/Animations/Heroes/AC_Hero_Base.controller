@@ -155,6 +155,18 @@ AnimatorState:
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
+--- !u!114 &-7038543794105578047
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be6a63ac34f5eeb4caf284fc6241201e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FateBastion.Player::FateBastion.Player.UltimateCloseUpBehaviour
 --- !u!1101 &-6494994978972419837
 AnimatorStateTransition:
   m_ObjectHideFlags: 1
@@ -258,6 +270,7 @@ AnimatorState:
   m_StateMachineBehaviours:
   - {fileID: -8036417298829839319}
   - {fileID: -3240301617656861347}
+  - {fileID: -7038543794105578047}
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
