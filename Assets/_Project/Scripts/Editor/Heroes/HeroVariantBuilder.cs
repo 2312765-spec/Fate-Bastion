@@ -255,6 +255,7 @@ namespace FateBastion.Editor.Heroes
             serialized.FindProperty("_auraAnchor").objectReferenceValue = aura;
             serialized.FindProperty("_animator").objectReferenceValue = animator;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            model.AddComponent<HeroFacing>(); // Turns the model towards its target (visual only).
             return visual;
         }
 

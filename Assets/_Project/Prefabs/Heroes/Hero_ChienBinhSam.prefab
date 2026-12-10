@@ -520,6 +520,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bf9d1fcd322b87a4ea0d9abd70629f24, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1244929593717076747}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bf9d1fcd322b87a4ea0d9abd70629f24, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6468323427563673522}
   m_SourcePrefab: {fileID: 100100000, guid: bf9d1fcd322b87a4ea0d9abd70629f24, type: 3}
 --- !u!95 &2417220955216502974 stripped
 Animator:
@@ -557,3 +560,16 @@ MonoBehaviour:
   _overhead: {fileID: 3106839403812936070}
   _auraAnchor: {fileID: 1699361462806715298}
   _animator: {fileID: 2417220955216502974}
+--- !u!114 &6468323427563673522
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8944234479132795006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cf5272cac6df4b4ead1ef5f9116e4a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FateBastion.Heroes::FateBastion.Heroes.HeroFacing
+  _turnSpeed: 540
