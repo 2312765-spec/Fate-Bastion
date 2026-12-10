@@ -35,6 +35,8 @@ namespace FateBastion.UI
         private readonly Button _sellButton;
         private readonly TMP_Text _sellLabel;
         private readonly Action<float, float> _onRage;
+        // Cached once: redraws when buffs (Command Aura, hero auras) or level multipliers change the stats.
+        private readonly Action _onStatsChanged;
         private readonly Action<string> _toast;
 
         private PlacementSystem _placement;
@@ -47,6 +49,7 @@ namespace FateBastion.UI
             _root = panel.gameObject;
             _toast = toast;
             _onRage = ShowRage;
+            _onStatsChanged = Refresh;
 
             _rarityFrame = UiFind.Optional<Image>(panel, "RarityFrame");
             _nameLevel = UiFind.Optional<TMP_Text>(panel, "Content/Header/NameLevelText");
@@ -103,12 +106,13 @@ namespace FateBastion.UI
             _hero = hero;
             _controller = hero.Controller;
             if (_controller != null) _controller.OnRageChanged += _onRage;
+            if (_controller != null && _controller.Stats != null) _controller.Stats.StatsChanged += _onStatsChanged;
             _root.SetActive(true);
             CancelStack.Push(this);
             Refresh();
         }
 
-        /// <summary>Redraw (upgrade, gold change).</summary>
+        /// <summary>Redraw (upgrade, gold change, HeroStats.StatsChanged: an aura buff turning on or off).</summary>
         public void Refresh()
         {
             if (_hero == null || _placement == null) return;
@@ -209,6 +213,7 @@ namespace FateBastion.UI
         private void Detach()
         {
             if (_controller != null) _controller.OnRageChanged -= _onRage;
+            if (_controller != null && _controller.Stats != null) _controller.Stats.StatsChanged -= _onStatsChanged;
             _controller = null;
             _hero = null;
             _showNext = false;
