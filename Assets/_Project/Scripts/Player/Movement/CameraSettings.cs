@@ -29,6 +29,23 @@ namespace FateBastion.Player
         [Tooltip("Height of the follow target above the Summoner's feet, m.")]
         [SerializeField, Min(0f)] private float _targetHeight = 1.5f;
 
+        [Header("Ultimate close-up (Legendary hero presses R)")]
+        [SerializeField] private bool _closeUpEnabled = true;
+
+        [Tooltip("Camera distance from the hero at full close-up, m.")]
+        [SerializeField, Min(0.5f)] private float _closeUpDistance = 7f;
+
+        [Tooltip("Pitch at full close-up; low, so the fireball above the hero's head is in view.")]
+        [SerializeField, Range(-89f, 89f)] private float _closeUpPitch = 14f;
+
+        [Tooltip("Look-at height above the hero's feet, m (raised hands are at ~2.6 m).")]
+        [SerializeField, Min(0f)] private float _closeUpHeight = 2.2f;
+
+        [Tooltip("Seconds of game time (x2 is faster, pause holds it), matched to the 2 s Ultimate clip.")]
+        [SerializeField, Min(0f)] private float _closeUpBlendIn = 0.35f;
+        [SerializeField, Min(0f)] private float _closeUpHold = 1.05f;
+        [SerializeField, Min(0f)] private float _closeUpBlendOut = 0.6f;
+
         public float MinDistance => _minDistance;
         public float MaxDistance => _maxDistance;
         public float DefaultDistance => _defaultDistance;
@@ -40,5 +57,12 @@ namespace FateBastion.Player
         public float YawSpeed => _yawSpeed;
         public float PitchSpeed => _pitchSpeed;
         public float TargetHeight => _targetHeight;
+        public bool CloseUpEnabled => _closeUpEnabled;
+        public float CloseUpDistance => _closeUpDistance;
+        public float CloseUpPitch => _closeUpPitch;
+        public float CloseUpHeight => _closeUpHeight;
+        public float CloseUpBlendIn => _closeUpBlendIn;
+        public float CloseUpHold => _closeUpHold;
+        public float CloseUpBlendOut => _closeUpBlendOut;
     }
 }

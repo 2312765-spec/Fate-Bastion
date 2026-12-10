@@ -7,7 +7,8 @@ namespace FateBastion.Player
     /// <summary>
     /// Third-person camera (S3): orbits a pivot that follows the Summoner, rotated by Look while the right mouse is
     /// held and zoomed by the scroll wheel. Cinemachine Third Person Follow places the camera, a Deoccluder keeps it
-    /// out of walls, an Impulse Listener takes camera shake. Runs in real time.
+    /// out of walls, an Impulse Listener takes camera shake. Runs in real time, except the short Ultimate close-up
+    /// (UltimateCloseUpBehaviour), which follows game time so it stays in step with the clip.
     /// </summary>
     // Before the Cinemachine Brain's LateUpdate, so the pivot is placed before the camera reads it.
     [DefaultExecutionOrder(-100)]
@@ -29,6 +30,7 @@ namespace FateBastion.Player
         [SerializeField] private CinemachineBrain _brain;
 
         private CameraOrbit _orbit;
+        private CameraCloseUp _closeUp;
         private InputRouter _router;
         private bool _valid;
 
@@ -49,6 +51,8 @@ namespace FateBastion.Player
 
             _orbit = new CameraOrbit(_settings.MinDistance, _settings.MaxDistance, _settings.MinPitch, _settings.MaxPitch,
                 _followTarget.eulerAngles.y, _settings.DefaultPitch, _settings.DefaultDistance);
+            _closeUp = new CameraCloseUp(_settings.CloseUpBlendIn, _settings.CloseUpHold, _settings.CloseUpBlendOut);
+            UltimateCloseUpBehaviour.UltimateStarted += OnUltimateStarted;
             PlacePivot();
         }
 
@@ -90,6 +94,7 @@ namespace FateBastion.Player
 
         private void OnDestroy()
         {
+            UltimateCloseUpBehaviour.UltimateStarted -= OnUltimateStarted;
             if (_router != null)
             {
                 _router.Look -= OnLook;
@@ -101,19 +106,36 @@ namespace FateBastion.Player
 
         private void OnZoom(float scroll) => _orbit.ApplyZoom(scroll, _settings.ZoomStep);
 
+        private void OnUltimateStarted(Vector3 heroPosition)
+        {
+            if (_settings.CloseUpEnabled) _closeUp.Start(heroPosition + Vector3.up * _settings.CloseUpHeight);
+        }
+
         private void LateUpdate()
         {
             // Real time: zoom easing keeps working at x2 and while paused.
             _orbit.Tick(Time.unscaledDeltaTime, _settings.ZoomSmoothTime);
+            // Game time: the close-up follows the Ultimate clip (x2 halves it, pause holds the shot).
+            _closeUp.Tick(Time.deltaTime);
             PlacePivot();
         }
 
         private void PlacePivot()
         {
-            _pivot.SetPositionAndRotation(
-                _followTarget.position + Vector3.up * _settings.TargetHeight,
-                Quaternion.Euler(_orbit.Pitch, _orbit.Yaw, 0f));
-            _thirdPersonFollow.CameraDistance = _orbit.Distance;
+            Vector3 position = _followTarget.position + Vector3.up * _settings.TargetHeight;
+            float pitch = _orbit.Pitch;
+            float distance = _orbit.Distance;
+            float weight = _closeUp.Weight;
+            if (weight > 0f)
+            {
+                // Ultimate close-up: keep the player's yaw, slide onto the hero, look up at the fireball, move in.
+                position = Vector3.Lerp(position, _closeUp.Target, weight);
+                pitch = Mathf.Lerp(pitch, _settings.CloseUpPitch, weight);
+                distance = Mathf.Lerp(distance, _settings.CloseUpDistance, weight);
+            }
+
+            _pivot.SetPositionAndRotation(position, Quaternion.Euler(pitch, _orbit.Yaw, 0f));
+            _thirdPersonFollow.CameraDistance = distance;
         }
     }
 }

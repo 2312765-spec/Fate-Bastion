@@ -14,26 +14,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: FateBastion.Skills::FateBastion.Skills.SkillData
   id: hero_long_vuong_ultimate
   displayName: "R\u1ED3ng Thi\xEAng Gi\xE1ng Th\u1EBF"
-  description: "Bay l\xEAn v\xE0 phun l\u1EEDa d\u1ECDc \u0111o\u1EA1n \u0111\u01B0\u1EDDng g\u1EA7n nh\u1EA5t trong 5 gi\xE2y."
+  description: "Gi\u01A1 hai tay n\xE9m c\u1EA7u l\u1EEDa kh\u1ED5ng l\u1ED3 v\xE0o
+    ch\u1ED7 qu\xE1i \u0111\xF4ng nh\u1EA5t, thi\xEAu v\xF9ng b\xE1n k\xEDnh 4 m
+    trong 5 gi\xE2y."
   icon: {fileID: 0}
-  kind: 4
-  aimMode: 0
+  kind: 5
+  aimMode: 1
   damageMultiplier: 1
   damageType: 1
   status: {fileID: 0}
-  radius: 0
-  length: 5
-  width: 5
+  radius: 4
+  length: 0
+  width: 0
   projectileSpeed: 20
   duration: 5
   cooldown: 0
-  castDelay: 0
+  castDelay: 1.6
   buffType: 0
   buffValue: 0
   buffRadius: 0
   trigger: 0
   nthHit: 1
   animTrigger: 
-  vfx: {fileID: 2530229280829240379, guid: 1eb8a5778b24bde47a9aa1cd12405737, type: 3}
+  vfx: {fileID: 5029198215248637029, guid: 1eb8a5778b24bde47a9aa1cd12405737, type: 3}
   sfx: {fileID: 0}
   cameraShake: 0

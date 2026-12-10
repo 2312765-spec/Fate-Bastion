@@ -6,6 +6,7 @@ using FateBastion.Audio;
 using FateBastion.Combat;
 using FateBastion.Editor.UI;
 using FateBastion.Heroes;
+using FateBastion.Skills;
 
 namespace FateBastion.Tests.EditMode.S11
 {
@@ -203,7 +204,18 @@ namespace FateBastion.Tests.EditMode.S11
             foreach (ParticleSystem system in Load(prefabName).GetComponentsInChildren<ParticleSystem>(true))
             {
                 ParticleSystem.MainModule main = system.main;
+                // World-space sub-emitters (fireball trail, impact) spawn where the root particle is, checked below.
+                if (main.simulationSpace == ParticleSystemSimulationSpace.World) continue;
                 ParticleSystem.ShapeModule shape = system.shape;
+                // Landing layers (blast, burning circle) are sized by the radius, not the throw: centred on the aim point.
+                // Charge layers (Long Vuong's fireball gathering above the hands) stay on the thrower at z = 0.
+                if (main.scalingMode == ParticleSystemScalingMode.Local)
+                {
+                    float expectedZ = system.name.StartsWith("Charge") ? 0f : 1f;
+                    Assert.AreEqual(expectedZ, system.transform.localPosition.z + shape.position.z, 0.01f, $"{prefabName}/{system.name}");
+                    continue;
+                }
+
                 float start = system.transform.localPosition.z + shape.position.z;
                 float life = main.startLifetime.constantMax;
                 float near = start;
@@ -224,6 +236,39 @@ namespace FateBastion.Tests.EditMode.S11
                 Assert.GreaterOrEqual(near, -0.01f, $"{prefabName}/{system.name}");
                 Assert.LessOrEqual(far, 1.01f, $"{prefabName}/{system.name}");
             }
+        }
+
+        [Test]
+        public void Create_DragonLine_ChargesAboveHandsThenLandsAtCastDelayThenBurns()
+        {
+            Create();
+
+            // Ultimate of Long Vuong: the ball gathers above the raised hands until the throw, then travels z 0 -> 1
+            // (the aim point) and lands at castDelay, when SkillRunner applies the damage; blast and burn start there.
+            float land = AssetDatabase.LoadAssetAtPath<SkillData>(FxPrefabBuilder.DragonUltimatePath).castDelay;
+            var prefab = Load(FxPrefabBuilder.DragonLineName);
+
+            var core = prefab.transform.Find("ChargeCore").GetComponent<ParticleSystem>();
+            Assert.AreEqual(FxPrefabBuilder.DragonChargeHeight, core.transform.localPosition.y, 0.01f);
+            Assert.AreEqual(FxPrefabBuilder.DragonReleaseSeconds,
+                core.main.startDelay.constant + core.main.startLifetime.constantMax, 0.01f, "Charged until the throw.");
+
+            var fireball = prefab.GetComponent<ParticleSystem>();
+            float release = fireball.main.startDelay.constant;
+            float life = fireball.main.startLifetime.constantMax;
+            Assert.AreEqual(FxPrefabBuilder.DragonReleaseSeconds, release, 0.01f, "Thrown when the hands come down.");
+            Assert.AreEqual(FxPrefabBuilder.DragonChargeHeight, fireball.shape.position.y, 0.01f, "Leaves from the charged ball.");
+            Assert.AreEqual(1f, fireball.shape.position.z + fireball.velocityOverLifetime.z.constant * life, 0.01f);
+            Assert.AreEqual(land, release + life, 0.01f, "Lands when the damage is applied.");
+            Assert.AreEqual(1, fireball.main.maxParticles);
+
+            var flash = prefab.transform.Find("ImpactFlash").GetComponent<ParticleSystem>();
+            Assert.AreEqual(land, flash.main.startDelay.constant, 0.01f, "Blast when the ball lands.");
+
+            var flames = prefab.transform.Find("Flames").GetComponent<ParticleSystem>();
+            Assert.AreEqual(land, flames.main.startDelay.constant, 0.01f);
+            Assert.AreEqual(1f, flames.transform.localPosition.z, 0.01f);
+            Assert.AreEqual(ParticleSystemScalingMode.Local, flames.main.scalingMode);
         }
 
         [Test]
@@ -386,7 +431,10 @@ namespace FateBastion.Tests.EditMode.S11
         {
             ParticleSystem.MainModule main = system.main;
             Assert.IsFalse(main.useUnscaledTime, $"{prefabName}/{system.name}: phải dùng thời gian có tỉ lệ.");
-            Assert.AreEqual(ParticleSystemScalingMode.Hierarchy, main.scalingMode, $"{prefabName}/{system.name}");
+            // Shape/Local: FX_Ult_DragonLine's root is scaled non-uniformly (radius x 1 x throw distance); its layers opt out.
+            Assert.That(main.scalingMode, Is.EqualTo(ParticleSystemScalingMode.Hierarchy).Or.EqualTo(ParticleSystemScalingMode.Shape)
+                    .Or.EqualTo(ParticleSystemScalingMode.Local),
+                $"{prefabName}/{system.name}");
             Assert.LessOrEqual(main.maxParticles, MaxParticlesPerLayer, $"{prefabName}/{system.name}");
             Assert.IsNotNull(system.GetComponent<ParticleSystemRenderer>().sharedMaterial, $"{prefabName}/{system.name}");
         }
