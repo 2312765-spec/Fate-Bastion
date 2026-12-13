@@ -231,7 +231,7 @@ public enum GameState  { Loading, Preparing, InWave, Resting, Won, Lost }
 - **Tìm mục tiêu 5–10 lần/giây**, không mỗi frame. Mặc định "Đầu đoàn" (so `distance` trên Spline). **Vai trò `SingleDps` luôn ưu tiên boss nếu boss trong tầm.**
 - Tướng `Melee` không chọn được quái Bay. Thiên thạch trúng cả quái Bay.
 - Quái chết khi đạn đang bay: đạn bay tới vị trí cuối rồi tắt. Nhiều nguồn giết cùng frame: `OnEnemyKilled` chỉ phát **một lần** (cờ `IsAlive`).
-- **Buff cộng dồn:** cùng một loại tướng (vd 2 Thánh Nữ) chỉ lấy mức mạnh nhất; khác nguồn thì cộng; tổng tốc đánh tối đa **+60%**.
+- **Buff cộng dồn:** cùng một loại tướng (vd 2 Hỏa Thánh Nữ) chỉ lấy mức mạnh nhất; khác nguồn thì cộng; tổng tốc đánh tối đa **+60%**.
 
 ### Quái và wave
 - Máu khi sinh: `baseHP × hpGrowth^(wave−1) × hpMultiplier` (hpGrowth = 1.12; hpMultiplier màn 1/2/3 = 1.0/1.15/1.3; Vô tận dùng của màn 3). Máu lưu `float`.
@@ -296,13 +296,13 @@ public enum GameState  { Loading, Preparing, InWave, Resting, Won, Lost }
 | `waves.csv` | `WaveData` tên `L<level>_W<wave>`; `LevelData` tên `level_<level>` | Mỗi loại quái có số lượng > 0 → 1 `SpawnGroup`, thứ tự normal → fast → armored → flying → boss; `startDelay` = thứ tự × 2 s; `interval` = `spawnInterval`; flying `pathIndex` = 1, còn lại 0; `isBossWave` = boss > 0; LevelData nhận 15 WaveData theo thứ tự |
 
 - Asset đã có cùng tên → cập nhật (giữ tham chiếu prefab/model/icon đã gắn tay). Không xóa asset thiếu trong CSV, chỉ cảnh báo.
-- Ultimate của Long Vương, prefab, model, icon, VFX **không** có trong CSV – gắn tay trong Inspector; importer không được ghi đè các field này.
+- Ultimate của Hỏa Long Vương, prefab, model, icon, VFX **không** có trong CSV – gắn tay trong Inspector; importer không được ghi đè các field này.
 - **Ai gắn tay field nào** (chi tiết `TEAM_ASSIGNMENT.md` mục 2.2):
 
 | Asset | Field gắn tay | Người gắn |
 |---|---|---|
 | `HeroData` | prefab, icon | C |
-| `SkillData` | Ultimate Long Vương (cả asset), tham chiếu VFX prefab; passive không phải Buff: `trigger`, `nthHit`, `damageMultiplier` (importer giữ nguyên khi import lại) | A (VFX prefab do C làm) |
+| `SkillData` | Ultimate Hỏa Long Vương (cả asset), tham chiếu VFX prefab; passive không phải Buff: `trigger`, `nthHit`, `damageMultiplier` (importer giữ nguyên khi import lại) | A (VFX prefab do C làm) |
 | `LevelData` | `hpMultiplier` (1.0 / 1.15 / 1.3), `displayName`, `enemyTypesPreview` | A (TRACEABILITY S0-10) |
 | `EnemyData` | prefab | A (`Enemy_Base` + Variant của C) |
 
@@ -320,7 +320,7 @@ public enum GameState  { Loading, Preparing, InWave, Resting, Won, Lost }
 | Nâng cấp | Cấp 2: 75% giá đặt, +40% ST, +10% tốc đánh, +10% tầm · Cấp 3: 150%, +100%, +20%, +15% (giá làm tròn xuống) |
 | Bán | hoàn `floor(goldSpent × 0.5)` (vd Epic cấp 2 → 306) |
 | Vàng | bắt đầu 300; quái thường +5, đặc biệt +10, boss +150; cuối wave 50 + 10 × n (+ `goldPerWave` của tướng trên sân); bỏ qua chờ +50 |
-| Thương nhân (`hero_thuong_nhan`) | Rare, Lôi, Support, ném xu (ST 4, 1 đòn/s, tầm 7.2 m); cuối mỗi wave +52 / 91 / 143 Vàng theo cấp; tối đa 3 trên sân (`maxPlaced`) |
+| Kim Thương Gia (`hero_thuong_nhan`) | Rare, Lôi, Support, ném xu (ST 4, 1 đòn/s, tầm 7.2 m); cuối mỗi wave +52 / 91 / 143 Vàng theo cấp; tối đa 3 trên sân (`maxPlaced`) |
 | Thành | 20 máu; thường −1, đặc biệt −2, boss −10; sao: ≥15 → 3★, ≥8 → 2★, còn sống → 1★ |
 | Màn | 15 wave; chuẩn bị 15 s; nghỉ 8 s; boss wave 5/10/15; đường chính ~130 m (đường bay ~100 m) |
 | Quái | Thường 40 HP 2.5 m/s · Nhanh ×0.5 HP ×1.8 tốc độ · Giáp ×1.5 HP, giáp 50% · Bay ×0.8 HP, đường riêng · Boss ×15 HP, giáp/kháng 20%, gọi 3 Nhanh mỗi 12 s |

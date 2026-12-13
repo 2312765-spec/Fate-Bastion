@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hero_phu_thuy_lua
   m_EditorClassIdentifier: FateBastion.Heroes::FateBastion.Heroes.HeroData
   id: hero_phu_thuy_lua
-  displayName: "Ph\xF9 th\u1EE7y L\u1EEDa"
+  displayName: "H\u1ECFa Ph\xE1p S\u01B0"
   rarity: 0
   element: 0
   role: 1

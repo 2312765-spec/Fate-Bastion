@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hero_linh_bang
   m_EditorClassIdentifier: FateBastion.Heroes::FateBastion.Heroes.HeroData
   id: hero_linh_bang
-  displayName: "L\xEDnh B\u0103ng"
+  displayName: "B\u0103ng V\u1EC7 Binh"
   rarity: 0
   element: 1
   role: 2

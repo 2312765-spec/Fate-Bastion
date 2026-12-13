@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hero_tu_si
   m_EditorClassIdentifier: FateBastion.Heroes::FateBastion.Heroes.HeroData
   id: hero_tu_si
-  displayName: "Tu s\u0129 L\xE0ng"
+  displayName: "H\u1ECFa Tu S\u0129"
   rarity: 0
   element: 0
   role: 3

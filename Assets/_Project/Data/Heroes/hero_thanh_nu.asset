@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hero_thanh_nu
   m_EditorClassIdentifier: FateBastion.Heroes::FateBastion.Heroes.HeroData
   id: hero_thanh_nu
-  displayName: "Th\xE1nh N\u1EEF"
+  displayName: "H\u1ECFa Th\xE1nh N\u1EEF"
   rarity: 2
   element: 0
   role: 3

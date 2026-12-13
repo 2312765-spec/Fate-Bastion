@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hero_cung_thu_passive
   m_EditorClassIdentifier: FateBastion.Skills::FateBastion.Skills.SkillData
   id: hero_cung_thu_passive
-  displayName: "Cung th\u1EE7 L\xE0ng"
+  displayName: "L\xF4i Ti\u1EC5n Th\u1EE7"
   description: "B\u1EAFn t\xEAn; s\xE9t n\u1EA3y sang 2 qu\xE1i trong 3 m, m\u1ED7i
     l\u1EA7n \u221230%; \u01B0u ti\xEAn boss"
   icon: {fileID: 0}
