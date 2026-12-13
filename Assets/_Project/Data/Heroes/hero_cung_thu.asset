@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hero_cung_thu
   m_EditorClassIdentifier: FateBastion.Heroes::FateBastion.Heroes.HeroData
   id: hero_cung_thu
-  displayName: "Cung th\u1EE7 L\xE0ng"
+  displayName: "L\xF4i Ti\u1EC5n Th\u1EE7"
   rarity: 0
   element: 2
   role: 0

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hero_thuong_nhan_passive
   m_EditorClassIdentifier: FateBastion.Skills::FateBastion.Skills.SkillData
   id: hero_thuong_nhan_passive
-  displayName: "Th\u01B0\u01A1ng nh\xE2n"
+  displayName: "Kim Th\u01B0\u01A1ng Gia"
   description: "N\xE9m xu, s\xE9t n\u1EA3y 2 qu\xE1i; cu\u1ED1i m\u1ED7i wave +52/91/143
     V\xE0ng theo c\u1EA5p; t\u1ED1i \u0111a 3 tr\xEAn s\xE2n"
   icon: {fileID: 0}

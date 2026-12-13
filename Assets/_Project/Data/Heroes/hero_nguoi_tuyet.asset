@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hero_nguoi_tuyet
   m_EditorClassIdentifier: FateBastion.Heroes::FateBastion.Heroes.HeroData
   id: hero_nguoi_tuyet
-  displayName: "Ng\u01B0\u1EDDi Tuy\u1EBFt"
+  displayName: "Tuy\u1EBFt Ma"
   rarity: 1
   element: 1
   role: 2

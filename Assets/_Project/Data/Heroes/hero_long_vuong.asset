@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hero_long_vuong
   m_EditorClassIdentifier: FateBastion.Heroes::FateBastion.Heroes.HeroData
   id: hero_long_vuong
-  displayName: "Long V\u01B0\u01A1ng"
+  displayName: "H\u1ECFa Long V\u01B0\u01A1ng"
   rarity: 3
   element: 0
   role: 1

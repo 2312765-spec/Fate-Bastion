@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hero_phap_su_sam
   m_EditorClassIdentifier: FateBastion.Heroes::FateBastion.Heroes.HeroData
   id: hero_phap_su_sam
-  displayName: "Ph\xE1p s\u01B0 S\u1EA5m"
+  displayName: "L\xF4i Ph\xE1p S\u01B0"
   rarity: 1
   element: 2
   role: 1
