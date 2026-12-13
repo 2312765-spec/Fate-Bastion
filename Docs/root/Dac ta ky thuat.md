@@ -446,13 +446,13 @@ Các kiểu kỹ năng (kind):
 
 |Kiểu|Mô tả|Ví dụ|
 |---|---|---|
-|MeleeHit|Đánh trực tiếp mục tiêu trong tầm, không có đạn;<br>không chọn được quái Bay|Chém của Chiến binh Sấm|
-|Projectile|Đạn bay tới mục tiêu|Mũi tên Cung thủ, ném băng|
+|MeleeHit|Đánh trực tiếp mục tiêu trong tầm, không có đạn;<br>không chọn được quái Bay|Chém của Lôi Thần Tướng|
+|Projectile|Đạn bay tới mục tiêu|Mũi tên Lôi Tiễn Thủ, ném băng|
 |AreaAtPoint|Vùng nổ tại một điểm|Cầu lửa, Thiên thạch|
-|Cone|Hình nón trước mặt|Thở lửa Long Vương|
+|Cone|Hình nón trước mặt|Thở lửa Hỏa Long Vương|
 |Line|Vùng dài dọc đường đi trong một khoảng thời<br>gian|Ultimate Rồng Thiêng Giáng<br>Thế|
-|Zone|Vùng tồn tại theo thời gian, gây hiệu ứng liên tục|Vùng tuyết Người Tuyết|
-|Buff|Tăng chỉ số cho tướng trong bán kính|Tu sĩ Làng, Thánh Nữ, Hào<br>quang Chỉ huy|
+|Zone|Vùng tồn tại theo thời gian, gây hiệu ứng liên tục|Vùng tuyết Tuyết Ma|
+|Buff|Tăng chỉ số cho tướng trong bán kính|Hỏa Tu Sĩ, Hỏa Thánh Nữ, Hào<br>quang Chỉ huy|
 
 
 
@@ -476,7 +476,7 @@ Các kiểu kỹ năng (kind):
 
 - Bấm Ultimate khi không có quái trong tầm: không dùng, giữ nguyên Nộ, hiện thông báo nhỏ. 
 
-- Nhiều Buff cùng tác động lên một tướng: buff từ **cùng một loại tướng** (ví dụ 2 Thánh Nữ) chỉ lấy mức mạnh nhất; buff từ nguồn khác nhau thì cộng; tổng tốc đánh tối đa +60%. 
+- Nhiều Buff cùng tác động lên một tướng: buff từ **cùng một loại tướng** (ví dụ 2 Hỏa Thánh Nữ) chỉ lấy mức mạnh nhất; buff từ nguồn khác nhau thì cộng; tổng tốc đánh tối đa +60%. 
 
 ### **Tiêu chí hoàn thành:** 
 
@@ -486,7 +486,7 @@ Các kiểu kỹ năng (kind):
 
 - ☐ Test Nộ: +5 mỗi đòn kể cả khi đòn trúng nhiều quái; Ultimate không dùng được khi chưa đủ 100. 
 
-- ☐ Test cộng dồn Buff: 2 Thánh Nữ chỉ cho +30%; Thánh Nữ + Hào quang = +55%; không bao giờ vượt +60% tốc đánh. 
+- ☐ Test cộng dồn Buff: 2 Hỏa Thánh Nữ chỉ cho +30%; Hỏa Thánh Nữ + Hào quang = +55%; không bao giờ vượt +60% tốc đánh. 
 
 - ☐ Test DPS đơn chuyển sang bắn boss ngay khi boss vào tầm, kể cả khi quái con đi trước. 
 
@@ -570,7 +570,7 @@ _kiểu AreaAtPoint của S6 và DamageCalculator của S1. Nhận input qua Inp
 
 - <mark>GachaTable</mark> (SO): trọng số 4 độ hiếm (65 / 25 / 8.5 / 1.5), giá x1 = 100 và x10 = 900 Ngọc, pity = 25, danh sách tướng theo từng độ hiếm (tự gom từ mọi <mark>HeroData</mark> ). 
 
-- <mark>StarterSettings</mark> (SO): 5 tướng khởi đầu (Cung thủ Làng, Phù thủy Lửa, Lính Băng, Tu sĩ Làng, Người Tuyết), 1.000 Ngọc, deck mặc định. Khi tạo save mới, 5 tướng này được ghi sẵn vào <mark>ownedEver</mark> nên không nhận +50 Ngọc "lần đầu sở hữu". 
+- <mark>StarterSettings</mark> (SO): 5 tướng khởi đầu (Lôi Tiễn Thủ, Hỏa Pháp Sư, Băng Vệ Binh, Hỏa Tu Sĩ, Tuyết Ma), 1.000 Ngọc, deck mặc định. Khi tạo save mới, 5 tướng này được ghi sẵn vào <mark>ownedEver</mark> nên không nhận +50 Ngọc "lần đầu sở hữu". 
 
 - Dữ liệu lưu (S9): <mark>gems</mark> , <mark>pityCounter</mark> , <mark>collection: { heroId → copies }</mark> , <mark>deck: heroId[5]</mark> , <mark>ownedEver</mark> (để thưởng +50 Ngọc lần đầu sở hữu). 
 

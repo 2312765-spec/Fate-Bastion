@@ -99,7 +99,7 @@ Camera: Cinemachine Third Person Follow; giữ chuột phải để xoay, cuộn
 
 - Tướng trong bán kính 6 m quanh Triệu Hồi Sư được **+25% tốc đánh** . Dưới chân Triệu Hồi Sư có vòng sáng 6 m; tướng đang được buff có hiệu ứng tia sáng nhỏ. 
 
-- Cộng dồn với buff của tướng Hỗ trợ theo quy tắc: **cùng một tướng (ví dụ 2 Thánh Nữ) thì chỉ lấy mức mạnh nhất, khác tướng thì cộng** ; tổng buff tốc đánh tối đa +60%. 
+- Cộng dồn với buff của tướng Hỗ trợ theo quy tắc: **cùng một tướng (ví dụ 2 Hỏa Thánh Nữ) thì chỉ lấy mức mạnh nhất, khác tướng thì cộng** ; tổng buff tốc đánh tối đa +60%. 
 
 - Mục đích: cho người chơi lý do để di chuyển. Khi boss xuất hiện, chạy tới cụm tướng đang đánh boss là một quyết định có giá trị. 
 
@@ -140,7 +140,7 @@ Quy tắc:
 
 - **Ghép (trong Túi):** chọn 3 bản thừa bất kỳ cùng độ hiếm (Common, Rare hoặc Epic) → nhận 1 tướng ngẫu nhiên thuộc độ hiếm kế tiếp. "Bản thừa" là bản thứ 2 trở đi của một tướng; luôn giữ lại ít nhất 1 bản mỗi tướng, nên ghép không bao giờ làm mất tướng trong deck. 
 
-- **Người chơi mới:** nhận sẵn 5 tướng khởi đầu (Cung thủ Làng, Phù thủy Lửa, Lính Băng, Tu sĩ Làng, Người Tuyết) và 1.000 Ngọc, nên vào trận được ngay. 5 tướng này tính là đã sở hữu từ đầu, không nhận thưởng "lần đầu sở hữu". 
+- **Người chơi mới:** nhận sẵn 5 tướng khởi đầu (Lôi Tiễn Thủ, Hỏa Pháp Sư, Băng Vệ Binh, Hỏa Tu Sĩ, Tuyết Ma) và 1.000 Ngọc, nên vào trận được ngay. 5 tướng này tính là đã sở hữu từ đầu, không nhận thưởng "lần đầu sở hữu". 
 
 - **Deck:** chọn đúng 5 tướng khác nhau từ Túi trước mỗi trận. Không đổi deck giữa trận. 
 
@@ -176,26 +176,26 @@ Mỗi tướng có 3 thuộc tính: độ hiếm, vai trò và hệ. Bản 1 th�
 
 |Tướng|Độ hiếm|Hệ|Vai trò|Đòn đánh / kỹ năng bị động|
 |---|---|---|---|---|
-|Cung thủ Làng|Common|Lôi|DPS đơn (tầm<br>xa)|Bắn 1 mũi tên mỗi 0.8 giây, sét nảy theo hệ<br>Lôi|
-|Phù thủy Lửa|Common|Lửa|Pháp sư|Quả cầu lửa nổ vùng 2 m|
-|Lính Băng|Common|Băng|Khống chế|Ném băng 1 mục tiêu, làm chậm|
-|Tu sĩ Làng|Common|Lửa|Hỗ trợ|+15% sát thươngcho tướngtrong5 m|
+|Lôi Tiễn Thủ|Common|Lôi|DPS đơn (tầm<br>xa)|Bắn 1 mũi tên mỗi 0.8 giây, sét nảy theo hệ<br>Lôi|
+|Hỏa Pháp Sư|Common|Lửa|Pháp sư|Quả cầu lửa nổ vùng 2 m|
+|Băng Vệ Binh|Common|Băng|Khống chế|Ném băng 1 mục tiêu, làm chậm|
+|Hỏa Tu Sĩ|Common|Lửa|Hỗ trợ|+15% sát thươngcho tướngtrong5 m|
 
 
 
 |Tướng|Độ hiếm|Hệ|Vai trò|Đòn đánh / kỹ năng bị động|
 |---|---|---|---|---|
-|Người Tuyết|Rare|Băng|Khống chế|Vùng tuyết 3 m làm chậm liên tục|
-|Pháp sư Sấm|Rare|Lôi|Pháp sư|Sét đánh vùng 2.5 m, nảy sang quái gần|
-|Chiến binh Sấm|Epic|Lôi|DPS đơn (cận<br>chiến)|Chém mạnh; mỗi đòn thứ 3 gây gấp đôi;<br>không đánh được quái Bay|
-|Thánh Nữ|Epic|Lửa|Hỗ trợ|+30% tốc đánh cho tướng trong 5 m|
-|Long Vương|Legendary|Lửa|Pháp sư|Thở lửa hình nón trước mặt; có Ultimate|
+|Tuyết Ma|Rare|Băng|Khống chế|Vùng tuyết 3 m làm chậm liên tục|
+|Lôi Pháp Sư|Rare|Lôi|Pháp sư|Sét đánh vùng 2.5 m, nảy sang quái gần|
+|Lôi Thần Tướng|Epic|Lôi|DPS đơn (cận<br>chiến)|Chém mạnh; mỗi đòn thứ 3 gây gấp đôi;<br>không đánh được quái Bay|
+|Hỏa Thánh Nữ|Epic|Lửa|Hỗ trợ|+30% tốc đánh cho tướng trong 5 m|
+|Hỏa Long Vương|Legendary|Lửa|Pháp sư|Thở lửa hình nón trước mặt; có Ultimate|
 
 
 
 **Ultimate (chỉ Legendary):** thanh Nộ +5 mỗi lần tướng ra đòn (tính theo lần đánh, không tính theo số quái trúng), tối đa 100. Đầy Nộ thì bấm nút Ultimate trong bảng thông tin tướng hoặc phím R; Ultimate tự ngắm vào điểm đông quái nhất trong tầm. 
 
-- **Long Vương – Rồng Thiêng Giáng Thế:** bay lên và phun lửa dọc đoạn đường gần nhất trong 5 giây. 
+- **Hỏa Long Vương – Rồng Thiêng Giáng Thế:** bay lên và phun lửa dọc đoạn đường gần nhất trong 5 giây. 
 
 Ultimate không có cắt cảnh camera, chỉ có hiệu ứng lớn, rung camera và âm thanh riêng, để không ngắt nhịp chơi. 
 
@@ -518,7 +518,7 @@ Hero_PhuThuyLua (Variant)  → thay model Hero_LongVuong  (Variant)  → thay mo
 
 - **Chọn một bộ asset cùng phong cách low-poly cho toàn game:** Quaternius (CC0, có sẵn rig), Kenney; nếu có kinh phí thì Synty POLYGON. 
 
-- **Tái sử dụng:** cùng thân người, đổi màu vật liệu, vũ khí, mũ, áo choàng. Chỉ Long Vương cần model riêng. 
+- **Tái sử dụng:** cùng thân người, đổi màu vật liệu, vũ khí, mũ, áo choàng. Chỉ Hỏa Long Vương cần model riêng. 
 
 - **Độ hiếm thể hiện qua:** kích thước (Legendary to hơn khoảng 1.3 lần), hào quang (Epic ánh tím, Legendary ánh vàng), viền vật liệu. 
 
@@ -602,7 +602,7 @@ Khi dùng pool: luôn gọi ResetState() khi lấy ra (máu, hiệu ứng bỏng
 
 - Animator Culling Mode = Cull Update Transforms để quái ngoài màn hình không tính animation (an toàn vì đòn đánh không phụ thuộc animation). 
 
-- Đặt Max Particles hợp lý, nhất là Thiên thạch và Ultimate của Long Vương. 
+- Đặt Max Particles hợp lý, nhất là Thiên thạch và Ultimate của Hỏa Long Vương. 
 
 **5. Khi kết thúc trận và chuyển màn:** trả mọi quái, đạn, hiệu ứng về pool và xóa danh sách; trong màn hình loading gọi Resources.UnloadUnusedAssets() và System.GC.Collect(); bật Incremental GC trong Project Settings → Player. 
 

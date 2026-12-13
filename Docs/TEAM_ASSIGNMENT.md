@@ -60,7 +60,7 @@ Quy tắc vàng: **chỉ commit vào thư mục mình sở hữu.** Cần thay �
 | ↳ field gắn tay trong `HeroData` (prefab, icon) | C | Làm cùng Variant tướng và Render Hero Icons |
 | ↳ field gắn tay trong `LevelData` (`hpMultiplier`, `displayName`, `enemyTypesPreview`) | A | TRACEABILITY S0-10 |
 | ↳ field gắn tay trong `EnemyData` (prefab) | A | Trỏ tới Variant quái (model do C làm) |
-| `Assets/_Project/Data/Skills/` (Ultimate Long Vương, SkillData không có trong CSV) | A | Kéo VFX prefab của C vào field VFX; không mở prefab FX để sửa |
+| `Assets/_Project/Data/Skills/` (Ultimate Hỏa Long Vương, SkillData không có trong CSV) | A | Kéo VFX prefab của C vào field VFX; không mở prefab FX để sửa |
 | `Assets/_Project/Data/Settings/` | Chủ hệ thống của từng file (`PlacementRules` B, `MeteorSettings` A, `CameraSettings` C…) | Mỗi Settings SO một file riêng |
 | `Prefabs/Heroes/Hero_Base.prefab` | A | Component hành vi. B thêm `HeroLevel` qua PR được A duyệt |
 | `Prefabs/Heroes/Hero_<Tên>.prefab` (Variant) | C | Chỉ thay model dưới `ModelRoot` + `HeroVisual` |

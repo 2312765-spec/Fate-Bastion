@@ -11,7 +11,7 @@
 |---|---|---|
 | **M0 – Nền chung** | Cuối Ngày 2 | S0 merge: enum, ScriptableObject, 4 event hub ở Core, InputRouter (khai báo), Import CSV tạo đúng 9 HeroData / 9 SkillData / 5 EnemyData / 45 WaveData / 3 LevelData; test xanh |
 | **M1 – Graybox chơi được** | Cuối Ngày 7 | Chơi trọn màn 1 bằng khối hộp: quái đi theo Spline, đặt/bán tướng, tướng tự bắn, Vàng, máu Thành, thắng/thua; Triệu Hồi Sư đi + camera. Đo FPS trên GPU tích hợp |
-| **M2 – Trận hoàn chỉnh** | Cuối Ngày 14 | Nâng cấp 3 cấp, 3 hệ, 4 loại quái + boss, Hào quang, Thiên thạch, Ultimate Long Vương, HUD trận; 3 màn + Vô tận có dữ liệu; model thật cho ít nhất 5 tướng khởi đầu |
+| **M2 – Trận hoàn chỉnh** | Cuối Ngày 14 | Nâng cấp 3 cấp, 3 hệ, 4 loại quái + boss, Hào quang, Thiên thạch, Ultimate Hỏa Long Vương, HUD trận; 3 màn + Vô tận có dữ liệu; model thật cho ít nhất 5 tướng khởi đầu |
 | **M3 – Khóa tính năng** | Cuối Ngày 21 | Gacha, Túi, Ghép, Deck, lưu/tải, sảnh, hướng dẫn màn 1, map thật, âm thanh. Từ đây **không thêm tính năng** |
 | **M4 – Nộp bài** | Cuối Ngày 28 | Build Release IL2CPP + build Development cho buổi bảo vệ, video demo, báo cáo, số liệu Profiler |
 
@@ -39,7 +39,7 @@ Ký hiệu: **→ giao** = bàn giao cho người khác dùng (cần xong đúng
 |---|---|---|---|
 | 8 | S6 Kỹ năng: `SkillData`, `SkillRunner`, MeleeHit/Projectile/AreaAtPoint (A-08) | Nâng cấp 3 cấp (`HeroLevel`) + test giá/hoàn tiền (B-04) | Import model 5 tướng khởi đầu, Humanoid rig, gắn `HeroVisual` (C-08) |
 | 9 | S6: Cone, Line, Zone, Buff + quy tắc cộng buff (A-08, A-09) | S10: `UIManager`, `ConfirmDialog`, HUD thanh trên (Wave, Thành, Vàng) (B-13, B-14) | Animation Mixamo (Idle/Attack/Spawn) + Override Controller cho 5 tướng (C-08); font TMP tiếng Việt (C-10); bắt đầu bố cục prefab HUD trận (C-11) |
-| 10 | S6: Nộ + Ultimate Long Vương (A-10) · **→ giao S6** | S10: 5 ô deck, bảng thông tin tướng (B-14) | Model 5 loại quái, animation đi/chết (C-08); xong prefab HUD trận (C-11) · **→ giao HUD cho B** |
+| 10 | S6: Nộ + Ultimate Hỏa Long Vương (A-10) · **→ giao S6** | S10: 5 ô deck, bảng thông tin tướng (B-14) | Model 5 loại quái, animation đi/chết (C-08); xong prefab HUD trận (C-11) · **→ giao HUD cho B** |
 | 11 | S7: `CommandAura` + test buff vào/ra, event 3.1 #10 (A-11) | Hướng dẫn màn 1: `TutorialController` + bước 1–2 (đặt tướng, nâng cấp) (B-17) | VFX cơ bản: đạn, nổ, bỏng, băng, sét; Hào quang độ hiếm (C-09) |
 | 12 | S7: `MeteorAbility`, `MeteorAimIndicator` (A-12, A-13) · **→ giao S7** | S10: ô Thiên thạch (`CooldownSlot`), màn Tạm dừng (B-14) | Model + animation 4 tướng còn lại (Rare/Epic/Legendary) (C-08) |
 | 13 | Dữ liệu wave 3 màn + Vô tận (kiểm tra sau import), boss (A-06) | S10: màn Kết quả trận (B-15) | VFX Thiên thạch, Ultimate (C-09); dựng khung báo cáo phần Art |
@@ -101,11 +101,11 @@ Việc ở cột trái **chặn** việc ở cột phải. Nếu trễ, người
 
 ## 4. Phao cứu sinh
 
-**Kiểm tra sớm Ngày 10:** nếu S6 chưa xong phần bị động của 9 tướng, cắt Ultimate Long Vương ngay (không đợi Ngày 18) để A kịp S7 đúng Ngày 12.
+**Kiểm tra sớm Ngày 10:** nếu S6 chưa xong phần bị động của 9 tướng, cắt Ultimate Hỏa Long Vương ngay (không đợi Ngày 18) để A kịp S7 đúng Ngày 12.
 
 Nếu đến **Ngày 18** mà M3 có nguy cơ trễ, cắt theo thứ tự (quyết định trong buổi họp sáng, ghi vào `CLAUDE.md` mục 1):
 
-1. Ultimate Long Vương
+1. Ultimate Hỏa Long Vương
 2. Ghép trong Túi
 3. Chế độ Vô tận
 4. Tốc độ ×2

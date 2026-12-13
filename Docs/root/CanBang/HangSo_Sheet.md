@@ -16,5 +16,5 @@
 | levelMult1       | 1.00    | Hệ số máu màn 1                                                                         |
 | levelMult2       | 1.15    | Hệ số máu màn 2                                                                         |
 | levelMult3       | 1.30    | Hệ số máu màn 3                                                                         |
-| dpsPerGold       | 0.120   | GIẢ ĐỊNH: DPS mua được trên mỗi Vàng (Cung thủ cấp 1 = 0.15; trừ hao hỗ trợ, khống chế) |
+| dpsPerGold       | 0.120   | GIẢ ĐỊNH: DPS mua được trên mỗi Vàng (Lôi Tiễn Thủ cấp 1 = 0.15; trừ hao hỗ trợ, khống chế) |
 | coverage         | 30%     | GIẢ ĐỊNH: tỉ lệ thời gian một quái nằm trong tầm đánh của một tướng trung bình          |
