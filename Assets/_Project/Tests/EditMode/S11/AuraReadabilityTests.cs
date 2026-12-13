@@ -98,6 +98,31 @@ namespace FateBastion.Tests.EditMode.S11
         }
 
         [Test]
+        public void MeasureRingPeak_KenneyRing_LineAtSeventyPercent()
+        {
+            var ring = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/FX/Kenney/circle_03.png");
+            if (ring == null) Assert.Ignore("Kenney circle_03.png chưa có trong project.");
+
+            Assert.AreEqual(0.70f, FxPrefabBuilder.MeasureRingPeak(ring), 0.02f);
+        }
+
+        [Test]
+        public void FitCommandAuraRing_FreshRing_LineLandsOnRadiusAndSecondRunKeepsIt()
+        {
+            FxPrefabBuilder.Create(PrefabFolder, MaterialFolder, TextureFolder, FxPrefabBuilder.ProjectileBasePath);
+            string path = FxPrefabBuilder.GetPrefabPath(PrefabFolder, FxPrefabBuilder.CommandAuraName);
+
+            Assert.IsTrue(FxPrefabBuilder.FitCommandAuraRing(PrefabFolder));
+            Assert.IsTrue(FxPrefabBuilder.FitCommandAuraRing(PrefabFolder));
+
+            var ring = AssetDatabase.LoadAssetAtPath<ParticleSystem>(path);
+            Texture texture = ring.GetComponent<ParticleSystemRenderer>().sharedMaterial.GetTexture("_BaseMap");
+            float peak = FxPrefabBuilder.MeasureRingPeak(texture);
+            // Built for a 1 m radius: the bright line (peak of the half-size) must sit at 1 m.
+            Assert.AreEqual(1f, ring.main.startSize.constant * 0.5f * peak, 0.01f);
+        }
+
+        [Test]
         public void BuildBeamMaterial_SecondRun_ReturnsSameAsset()
         {
             Material first = FxPrefabBuilder.BuildBeamMaterial(MaterialFolder, TextureFolder);

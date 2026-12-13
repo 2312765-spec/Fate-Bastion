@@ -33,6 +33,7 @@ namespace FateBastion.Editor.UI
             string playerPrefabPath, string audioPrefabPath, string settingsPath, string auraSettingsPath)
         {
             BuildAuraLinked(prefabFolder, materialFolder, textureFolder);
+            FitCommandAuraRing(prefabFolder);
             Material beam = BuildBeamMaterial(materialFolder, textureFolder);
 
             int heroes = 0;
@@ -52,6 +53,89 @@ namespace FateBastion.Editor.UI
             AssetDatabase.SaveAssets();
             Debug.Log($"[FX] Aura readability: glow added to {heroes} hero prefab(s).");
             return heroes;
+        }
+
+        /// <summary>
+        /// Sizes FX_CommandAura so its bright line sits exactly on the aura radius. The ring texture draws its line
+        /// inside the quad (Kenney circle_03: at 70% of the half-width), so a quad as wide as the aura showed the ring
+        /// at about 4.2 m while heroes were buffed out to 6 m. The prefab is built for a 1 m radius; Player scales it.
+        /// Returns false when the prefab or its ring texture cannot be read.
+        /// </summary>
+        public static bool FitCommandAuraRing(string prefabFolder)
+        {
+            string path = GetPrefabPath(prefabFolder, CommandAuraName);
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
+            {
+                Debug.LogError($"[FX] {path} not found; ring not resized.");
+                return false;
+            }
+
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var system = root.GetComponent<ParticleSystem>();
+                var renderer = root.GetComponent<ParticleSystemRenderer>();
+                Texture texture = renderer != null && renderer.sharedMaterial != null
+                    ? renderer.sharedMaterial.GetTexture("_BaseMap")
+                    : null;
+                float peak = MeasureRingPeak(texture);
+                if (system == null || peak <= 0.1f)
+                {
+                    Debug.LogError($"[FX] Cannot read the ring line of {path}; ring not resized.");
+                    return false;
+                }
+
+                // Diameter of a 1 m ring whose line is at 'peak' of the quad's half-width.
+                float size = 2f / peak;
+                ParticleSystem.MainModule main = system.main;
+                if (Mathf.Abs(main.startSize.constant - size) < 0.001f) return true;
+
+                main.startSize = size;
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                Debug.Log($"[FX] {CommandAuraName} ring line at {peak:P0} of the texture; particle size set to {size:0.###} m.");
+                return true;
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        /// <summary>
+        /// Where the ring line is, as a fraction of the half-width (0..1): the brightest pixel on the middle row, right
+        /// of centre. Reads the PNG from disk, so the texture does not need Read/Write enabled. 0 when unreadable.
+        /// </summary>
+        public static float MeasureRingPeak(Texture texture)
+        {
+            string assetPath = texture != null ? AssetDatabase.GetAssetPath(texture) : null;
+            if (string.IsNullOrEmpty(assetPath)) return 0f;
+            string file = Path.Combine(Directory.GetParent(Application.dataPath).FullName, assetPath);
+            if (!File.Exists(file)) return 0f;
+
+            var copy = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            try
+            {
+                if (!copy.LoadImage(File.ReadAllBytes(file))) return 0f;
+                int half = copy.width / 2;
+                int row = copy.height / 2;
+                int best = -1;
+                float bestAlpha = 0f;
+                for (int x = half; x < copy.width; x++)
+                {
+                    float alpha = copy.GetPixel(x, row).a;
+                    if (alpha > bestAlpha)
+                    {
+                        bestAlpha = alpha;
+                        best = x;
+                    }
+                }
+
+                return best < 0 ? 0f : (best + 0.5f - half) / half;
+            }
+            finally
+            {
+                Object.DestroyImmediate(copy);
+            }
         }
 
         /// <summary>Creates FX_AuraLinked (gold pulse ring + rising motes, about 1.4 m across) if it is missing.</summary>
