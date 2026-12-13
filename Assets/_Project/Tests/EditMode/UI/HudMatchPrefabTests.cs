@@ -166,6 +166,16 @@ namespace FateBastion.Tests.EditMode.UI
         }
 
         [Test]
+        public void MeteorSlot_IconShowsMeteorSprite()
+        {
+            RequirePrefab();
+            Image icon = Find<Image>(MeteorSlot + "/" + MeteorSlotIcon.IconNodeName);
+            Assert.AreEqual(MeteorSlotIcon.IconPath, AssetDatabase.GetAssetPath(icon.sprite),
+                "Ô Thiên thạch cần icon: chạy Tools > HUD > Apply Meteor Icon.");
+            Assert.AreEqual(Color.white, icon.color, "Màu giữ chỗ làm tối icon.");
+        }
+
+        [Test]
         public void AllTexts_UseBeVietnamProFontAssets()
         {
             RequirePrefab();

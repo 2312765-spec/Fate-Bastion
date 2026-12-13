@@ -125,7 +125,14 @@ namespace FateBastion.Editor.UI
             AddButton(root, frame);
             AddImage(Stretch(Node("Background", root), 3f), MeteorPanelColor);
 
-            AddSlotIcon(root);
+            Image icon = AddSlotIcon(root);
+            Sprite meteor = AssetDatabase.LoadAssetAtPath<Sprite>(MeteorSlotIcon.IconPath);
+            if (meteor != null)
+            {
+                icon.sprite = meteor;
+                icon.type = Image.Type.Simple;
+                icon.color = Color.white;
+            }
             AddSlotTitle(root, "TitleText", "Thiên thạch");
             AddText(Row(Node("KeyText", root), SlotTextLeft, 10f, 70f, 32f), "Q", SemiBold, 22f, MutedTextColor, TextAlignmentOptions.Left);
             AddText(Row(Node("TimerText", root), SlotTextLeft, 14f, 70f, 32f), "0:27", Regular, 22f, MutedTextColor, TextAlignmentOptions.Right);
@@ -345,10 +352,11 @@ namespace FateBastion.Editor.UI
 
         // ---------- Composite helpers ----------
 
-        private static void AddSlotIcon(RectTransform slot)
+        private static Image AddSlotIcon(RectTransform slot)
         {
             Image icon = AddImage(Place(Node("Icon", slot), new Vector2(0f, 0.5f), new Vector2(12f, -6f), new Vector2(SlotIconSize, SlotIconSize)), IconPlaceholderColor);
             icon.preserveAspect = true;
+            return icon;
         }
 
         private static void AddSlotTitle(RectTransform slot, string name, string sample)
