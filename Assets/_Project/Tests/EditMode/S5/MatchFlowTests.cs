@@ -5,7 +5,7 @@ using FateBastion.Game;
 
 namespace FateBastion.Tests.EditMode.S5
 {
-    /// <summary>MatchFlow (S5, B-06): every row of the transition table, skip gold, and the same-frame rule.</summary>
+    /// <summary>MatchFlow (S5, B-06): every row of the transition table, skip gold, early calls and the same-frame rule.</summary>
     public class MatchFlowTests
     {
         private const float Prepare = 15f;
@@ -228,6 +228,159 @@ namespace FateBastion.Tests.EditMode.S5
             Assert.IsFalse(_flow.Skip(out _));
             Assert.AreEqual(GameState.Loading, _flow.State);
             Assert.IsEmpty(_started);
+        }
+        // ---------- Early call (S5: next wave during a wave, locked at the enemy limit) ----------
+
+        private const int Lock = 25;
+
+        [Test]
+        public void InWave_CallEarlyUnderLock_NextWaveStartsStillInWave()
+        {
+            Create();
+            ToWave1();
+            int stateEvents = _states.Count;
+
+            Assert.IsTrue(_flow.CallEarly(Lock - 1, Lock, false));
+
+            Assert.AreEqual(GameState.InWave, _flow.State);
+            Assert.AreEqual(2, _flow.CurrentWave);
+            Assert.AreEqual(2, _flow.RunningWaveCount);
+            CollectionAssert.AreEqual(new[] { 1, 2 }, _started);
+            Assert.AreEqual(stateEvents, _states.Count, "Gọi sớm không phát lại sự kiện InWave.");
+        }
+
+        [Test]
+        public void InWave_CallEarlyAtLock_Refused()
+        {
+            Create();
+            ToWave1();
+
+            Assert.IsFalse(_flow.CanCallEarly(Lock, Lock, false));
+            Assert.IsFalse(_flow.CallEarly(Lock, Lock, false));
+            Assert.AreEqual(1, _flow.CurrentWave);
+        }
+
+        [Test]
+        public void InWave_LatestWaveStillSpawning_CallEarlyRefused()
+        {
+            Create();
+            ToWave1();
+
+            Assert.IsFalse(_flow.CallEarly(0, Lock, stillSpawning: true), "Bấm liên tục không được dồn nhiều wave một lúc.");
+            Assert.AreEqual(1, _flow.CurrentWave);
+        }
+
+        [TestCase(GameState.Preparing)]
+        [TestCase(GameState.Resting)]
+        public void Waiting_CallEarly_Refused(GameState state)
+        {
+            Create();
+            _flow.MarkReady();
+            if (state == GameState.Resting)
+            {
+                _flow.Skip(out _);
+                _flow.NotifyWaveFinished(1, true);
+            }
+
+            Assert.IsFalse(_flow.CanCallEarly(0, Lock, false));
+        }
+
+        [Test]
+        public void LastWaveRunning_CallEarly_Refused()
+        {
+            Create(waves: 2);
+            ToWave1();
+            _flow.CallEarly(0, Lock, false);
+
+            Assert.IsFalse(_flow.CanCallEarly(0, Lock, false), "Màn chiến dịch không có wave sau wave cuối.");
+        }
+
+        [Test]
+        public void Endless_LastWaveRunning_CallEarlyAllowed()
+        {
+            Create(waves: 2, endless: true);
+            ToWave1();
+            _flow.CallEarly(0, Lock, false);
+
+            Assert.IsTrue(_flow.CallEarly(0, Lock, false));
+            Assert.AreEqual(3, _flow.CurrentWave);
+        }
+
+        [Test]
+        public void TwoWaves_OlderClears_PaysItButKeepsFighting()
+        {
+            Create();
+            ToWave1();
+            _flow.CallEarly(0, Lock, false);
+
+            _flow.NotifyWaveFinished(1, true);
+
+            Assert.AreEqual(GameState.InWave, _flow.State);
+            CollectionAssert.AreEqual(new[] { 1 }, _cleared);
+            Assert.AreEqual(1, _flow.RunningWaveCount);
+
+            _flow.NotifyWaveFinished(2, true);
+
+            Assert.AreEqual(GameState.Resting, _flow.State);
+            CollectionAssert.AreEqual(new[] { 1, 2 }, _cleared);
+            Assert.AreEqual(2, _flow.WavesCleared);
+        }
+
+        [Test]
+        public void TwoWaves_NewerClearsFirst_RestsOnlyWhenBothClear()
+        {
+            Create();
+            ToWave1();
+            _flow.CallEarly(0, Lock, false);
+
+            _flow.NotifyWaveFinished(2, true);
+            Assert.AreEqual(GameState.InWave, _flow.State);
+
+            _flow.NotifyWaveFinished(1, true);
+            Assert.AreEqual(GameState.Resting, _flow.State);
+            CollectionAssert.AreEqual(new[] { 2, 1 }, _cleared);
+        }
+
+        [Test]
+        public void EarlyCallToLastWave_WinsOnlyWhenEveryWaveClear()
+        {
+            Create(waves: 2);
+            ToWave1();
+            _flow.CallEarly(0, Lock, false);
+
+            _flow.NotifyWaveFinished(2, true);
+            Assert.IsNull(_ended, "Wave 1 vẫn còn quái: chưa thắng.");
+
+            _flow.NotifyWaveFinished(1, true);
+            Assert.AreEqual(GameState.Won, _flow.State);
+            Assert.AreEqual(true, _ended);
+        }
+
+        [Test]
+        public void TwoWaves_CastleFallsAsOneClears_Lost()
+        {
+            Create();
+            ToWave1();
+            _flow.CallEarly(0, Lock, false);
+
+            _flow.NotifyWaveFinished(1, false);
+
+            Assert.AreEqual(GameState.Lost, _flow.State);
+            Assert.IsEmpty(_cleared);
+        }
+
+        [Test]
+        public void WaveFinished_ReportedTwice_CountedOnce()
+        {
+            Create();
+            ToWave1();
+            _flow.CallEarly(0, Lock, false);
+            _flow.NotifyWaveFinished(1, true);
+
+            _flow.NotifyWaveFinished(1, true);
+
+            Assert.AreEqual(GameState.InWave, _flow.State);
+            CollectionAssert.AreEqual(new[] { 1 }, _cleared);
         }
     }
 }

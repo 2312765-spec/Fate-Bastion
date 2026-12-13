@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hero_linh_bang_passive
   m_EditorClassIdentifier: FateBastion.Skills::FateBastion.Skills.SkillData
   id: hero_linh_bang_passive
-  displayName: "L\xEDnh B\u0103ng"
+  displayName: "B\u0103ng V\u1EC7 Binh"
   description: "N\xE9m b\u0103ng l\xE0m ch\u1EADm 30% trong 2 gi\xE2y (boss gi\u1EA3m
     m\u1ED9t n\u1EEDa)"
   icon: {fileID: 0}

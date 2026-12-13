@@ -77,8 +77,8 @@ namespace FateBastion.Editor.UI
 
         private static readonly string[] SampleHeroNames =
         {
-            "Cung thủ Làng", "Phù thủy Lửa", "Lính Băng", "Tu sĩ Làng", "Người Tuyết",
-            "Pháp sư Sấm", "Chiến binh Sấm", "Thánh Nữ", "Long Vương",
+            "Lôi Tiễn Thủ", "Hỏa Pháp Sư", "Băng Vệ Binh", "Hỏa Tu Sĩ", "Tuyết Ma",
+            "Lôi Pháp Sư", "Lôi Thần Tướng", "Hỏa Thánh Nữ", "Hỏa Long Vương",
         };
         private static readonly int[] SampleHeroRarities = { 0, 0, 0, 0, 1, 1, 2, 2, 3 };
         private static readonly string[] SampleEnemyNames = { "Thường", "Nhanh", "Giáp nặng", "Bay", "Boss" };
@@ -218,7 +218,7 @@ namespace FateBastion.Editor.UI
             Image icon = AddImage(Place(Node("Icon", root), new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(132f, 132f)), IconPlaceholderColor);
             icon.preserveAspect = true;
 
-            TextMeshProUGUI name = AddText(Row(Node("NameText", root), 8f, 8f, 152f, 36f), "Thánh Nữ", SemiBold, 22f, TextColor, TextAlignmentOptions.Center);
+            TextMeshProUGUI name = AddText(Row(Node("NameText", root), 8f, 8f, 152f, 36f), "Hỏa Thánh Nữ", SemiBold, 22f, TextColor, TextAlignmentOptions.Center);
             name.enableAutoSizing = true;
             name.fontSizeMin = 14f;
             name.fontSizeMax = 22f;

@@ -112,6 +112,52 @@ MonoBehaviour:
   _damageIcon: {fileID: 4453741322283714815}
   _attackSpeedIcon: {fileID: 1530665048198098591}
   _spacing: 0.45
+--- !u!1 &6503695189964436233
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7057981937879967945}
+  - component: {fileID: 3045075578423709984}
+  m_Layer: 0
+  m_Name: AuraLink
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7057981937879967945
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6503695189964436233}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2667675851995562298}
+  m_Father: {fileID: 4512941473053809477}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3045075578423709984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6503695189964436233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 502ad50b74c49974781be817b1e54587, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FateBastion.Heroes::FateBastion.Heroes.HeroAuraGlow
+  _effect: {fileID: 2142444329986420522}
 --- !u!1 &7468075896318659218
 GameObject:
   m_ObjectHideFlags: 0
@@ -142,6 +188,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3421960658800704991}
+  - {fileID: 7057981937879967945}
   m_Father: {fileID: 5114472237379337859}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &3812799885782900576
@@ -501,6 +548,81 @@ GameObject:
 Transform:
   m_CorrespondingSourceObject: {fileID: 821028282250391609, guid: 4f63da72ecc4480448e2aa248a361786, type: 3}
   m_PrefabInstance: {fileID: 6137983624493735362}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &7916531679633198054
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7057981937879967945}
+    m_Modifications:
+    - target: {fileID: 1901017897624633352, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2064736923150368260, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+      propertyPath: m_Name
+      value: FX_AuraLinked
+      objectReference: {fileID: 0}
+    - target: {fileID: 5249040558679952092, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5249040558679952092, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5249040558679952092, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5249040558679952092, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5249040558679952092, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5249040558679952092, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5249040558679952092, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5249040558679952092, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5249040558679952092, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5249040558679952092, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8099255925196072140, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+--- !u!198 &2142444329986420522 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 8099255925196072140, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+  m_PrefabInstance: {fileID: 7916531679633198054}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2667675851995562298 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5249040558679952092, guid: 75829c2a894d1c94faaf5ba9e63be189, type: 3}
+  m_PrefabInstance: {fileID: 7916531679633198054}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &9111902685067013574
 PrefabInstance:

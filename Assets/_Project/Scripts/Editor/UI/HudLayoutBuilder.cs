@@ -109,7 +109,7 @@ namespace FateBastion.Editor.UI
             AddText(Place(Node("KeyText", root), new Vector2(0f, 1f), new Vector2(8f, -4f), new Vector2(24f, 26f)),
                 "1", SemiBold, 20f, MutedTextColor, TextAlignmentOptions.TopLeft);
 
-            AddSlotTitle(root, "NameText", "Cung thủ");
+            AddSlotTitle(root, "NameText", "Lôi Tiễn Thủ");
             AddText(Row(Node("PriceText", root), SlotTextLeft, 10f, 70f, 32f), "100", Regular, 22f, MutedTextColor, TextAlignmentOptions.Left);
             AddText(Row(Node("CountText", root), SlotTextLeft, 14f, 70f, 32f), "2/6", Regular, 22f, MutedTextColor, TextAlignmentOptions.Right);
             return root.gameObject;
@@ -125,7 +125,14 @@ namespace FateBastion.Editor.UI
             AddButton(root, frame);
             AddImage(Stretch(Node("Background", root), 3f), MeteorPanelColor);
 
-            AddSlotIcon(root);
+            Image icon = AddSlotIcon(root);
+            Sprite meteor = AssetDatabase.LoadAssetAtPath<Sprite>(MeteorSlotIcon.IconPath);
+            if (meteor != null)
+            {
+                icon.sprite = meteor;
+                icon.type = Image.Type.Simple;
+                icon.color = Color.white;
+            }
             AddSlotTitle(root, "TitleText", "Thiên thạch");
             AddText(Row(Node("KeyText", root), SlotTextLeft, 10f, 70f, 32f), "Q", SemiBold, 22f, MutedTextColor, TextAlignmentOptions.Left);
             AddText(Row(Node("TimerText", root), SlotTextLeft, 14f, 70f, 32f), "0:27", Regular, 22f, MutedTextColor, TextAlignmentOptions.Right);
@@ -195,7 +202,7 @@ namespace FateBastion.Editor.UI
 
             RectTransform header = Node("Header", content);
             Vertical(header, 2f, TextAnchor.UpperLeft);
-            AddText(Node("NameLevelText", header), "Thánh Nữ · Cấp 2/3", SemiBold, 30f, TextColor, TextAlignmentOptions.Left);
+            AddText(Node("NameLevelText", header), "Hỏa Thánh Nữ · Cấp 2/3", SemiBold, 30f, TextColor, TextAlignmentOptions.Left);
             AddText(Node("TagsText", header), "Epic · Lửa · Hỗ trợ", Regular, 22f, MutedTextColor, TextAlignmentOptions.Left);
             BuildPassiveText(content);
 
@@ -334,7 +341,7 @@ namespace FateBastion.Editor.UI
 
             RectTransform deckBar = Node("DeckBar", bottom);
             Horizontal(deckBar, 16f, TextAnchor.MiddleLeft);
-            string[] sampleNames = { "Cung thủ", "Phù thủy", "Người Tuyết", "Thánh Nữ", "Long Vương" };
+            string[] sampleNames = { "Lôi Tiễn Thủ", "Hỏa Pháp Sư", "Tuyết Ma", "Hỏa Thánh Nữ", "Hỏa Long Vương" };
             for (int i = 0; i < DeckSlotCount; i++)
             {
                 RectTransform slot = Instance(scene, deckSlot, deckBar, DeckSlotName + "_" + (i + 1));
@@ -345,15 +352,16 @@ namespace FateBastion.Editor.UI
 
         // ---------- Composite helpers ----------
 
-        private static void AddSlotIcon(RectTransform slot)
+        private static Image AddSlotIcon(RectTransform slot)
         {
             Image icon = AddImage(Place(Node("Icon", slot), new Vector2(0f, 0.5f), new Vector2(12f, -6f), new Vector2(SlotIconSize, SlotIconSize)), IconPlaceholderColor);
             icon.preserveAspect = true;
+            return icon;
         }
 
         private static void AddSlotTitle(RectTransform slot, string name, string sample)
         {
-            // Auto size so long names ("Người Tuyết", "Long Vương") fit instead of being cut; the text only changes on deck setup.
+            // Auto size so long names ("Tuyết Ma", "Hỏa Long Vương") fit instead of being cut; the text only changes on deck setup.
             TextMeshProUGUI title = AddText(Row(Node(name, slot), SlotTextLeft, 10f, 24f, 40f), sample, SemiBold, 24f, TextColor, TextAlignmentOptions.Left);
             title.enableAutoSizing = true;
             title.fontSizeMin = 16f;

@@ -57,6 +57,13 @@ namespace FateBastion.UI.World
         [Tooltip("Emission colour at the start of the flash; the enemy materials need Emission enabled (black).")]
         [SerializeField, ColorUsage(false, true)] private Color _hitFlashColor = new Color(1.5f, 1.5f, 1.5f, 1f);
 
+        [Header("Status tint (C-09)")]
+        [Tooltip("Emission on a burning enemy's body; the hit flash fades back to it. Black turns the tint off.")]
+        [SerializeField, ColorUsage(false, true)] private Color _burnTintColor = new Color(0.9f, 0.3f, 0.05f, 1f);
+
+        [Tooltip("Emission on a slowed enemy's body. Black turns the tint off.")]
+        [SerializeField, ColorUsage(false, true)] private Color _slowTintColor = new Color(0.1f, 0.45f, 0.9f, 1f);
+
         [Header("Selected hero range ring (S10)")]
         [Tooltip("Optional. Empty = a transparent URP Unlit material made at load (same as the placement ring).")]
         [SerializeField] private Material _rangeRingMaterial;
@@ -81,6 +88,8 @@ namespace FateBastion.UI.World
         public Color MeteorColor => _meteorColor;
         public float HitFlashDuration => _hitFlashDuration;
         public Color HitFlashColor => _hitFlashColor;
+        public Color BurnTintColor => _burnTintColor;
+        public Color SlowTintColor => _slowTintColor;
         public Material RangeRingMaterial => _rangeRingMaterial;
         public Color RangeRingColor => _rangeRingColor;
         public float RangeRingWidth => _rangeRingWidth;

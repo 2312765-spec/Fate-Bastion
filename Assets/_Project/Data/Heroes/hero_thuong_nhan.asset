@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hero_thuong_nhan
   m_EditorClassIdentifier: FateBastion.Heroes::FateBastion.Heroes.HeroData
   id: hero_thuong_nhan
-  displayName: "Th\u01B0\u01A1ng nh\xE2n"
+  displayName: "Kim Th\u01B0\u01A1ng Gia"
   rarity: 1
   element: 2
   role: 3

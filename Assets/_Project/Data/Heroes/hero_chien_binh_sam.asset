@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: hero_chien_binh_sam
   m_EditorClassIdentifier: FateBastion.Heroes::FateBastion.Heroes.HeroData
   id: hero_chien_binh_sam
-  displayName: "Chi\u1EBFn binh S\u1EA5m"
+  displayName: "L\xF4i Th\u1EA7n T\u01B0\u1EDBng"
   rarity: 2
   element: 2
   role: 0
