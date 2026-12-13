@@ -149,6 +149,7 @@ namespace FateBastion.Editor.UI
             WireAudioFromMenu();
             AddRingFromMenu();
             AssignMeteorFallFromMenu();
+            AddReadabilityFromMenu();
         }
 
         public static string GetPrefabPath(string folder, string prefabName) => folder + "/" + prefabName + ".prefab";
@@ -841,7 +842,7 @@ namespace FateBastion.Editor.UI
                     : GenerateTexture(_textureFolder + "/FX_SoftCircle.png", d => Mathf.Clamp01(1f - d.magnitude));
             }
 
-            private static Material BuildMaterial(string materialName, Texture2D texture, bool additive)
+            internal static Material BuildMaterial(string materialName, Texture2D texture, bool additive)
             {
                 var material = new Material(Shader.Find(ParticleShader)) { name = materialName };
                 material.SetTexture("_BaseMap", texture);

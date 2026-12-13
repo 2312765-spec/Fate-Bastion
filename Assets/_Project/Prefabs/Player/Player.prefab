@@ -442,6 +442,7 @@ GameObject:
   - component: {fileID: 7441669958722222532}
   - component: {fileID: 3445997211829519595}
   - component: {fileID: 8943597808095550867}
+  - component: {fileID: 5804014482341185022}
   m_Layer: 0
   m_Name: Summoner
   m_TagString: Player
@@ -557,6 +558,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: FateBastion.Player::FateBastion.Player.CommandAura
   _settings: {fileID: 11400000, guid: 439d328571485ed4c889dfc92e7a30c1, type: 2}
+--- !u!114 &5804014482341185022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4942411768064788237}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 029bfbff8199a4141b4568b26e836c18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FateBastion.Player::FateBastion.Player.CommandAuraView
+  _settings: {fileID: 11400000, guid: 439d328571485ed4c889dfc92e7a30c1, type: 2}
+  _aura: {fileID: 8943597808095550867}
+  _ring: {fileID: 2352706119270095352}
+  _idleTint: {r: 1, g: 1, b: 1, a: 0.6}
+  _activeTint: {r: 2, g: 1.8, b: 1.2, a: 1}
 --- !u!1 &5448786938111666078
 GameObject:
   m_ObjectHideFlags: 0
@@ -915,6 +933,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4c8cd45d22355ca4faabd2b58b2f88d3, type: 3}
+--- !u!1 &2352706119270095352 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7472163240234601638, guid: 4c8cd45d22355ca4faabd2b58b2f88d3, type: 3}
+  m_PrefabInstance: {fileID: 5121728712056837470}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6476028396101638512 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2218991088652913710, guid: 4c8cd45d22355ca4faabd2b58b2f88d3, type: 3}
