@@ -150,7 +150,7 @@ Không có (offline).
 | FR-GAM-04 | Thắng khi wave cuối sạch quái và Thành còn máu; thua khi máu Thành ≤ 0 (Thua ưu tiên nếu cùng frame) | M | GDD 7 | S5 | B |
 | FR-GAM-05 | Tính sao: máu Thành ≥ 15 → 3★; ≥ 8 → 2★; còn sống → 1★ | M | GDD 7 | S5 | B |
 | FR-GAM-06 | Tốc độ ×1/×2 và tạm dừng, chỉ `TimeController` sửa `Time.timeScale`; Alt-Tab/mất focus tự tạm dừng | M | GDD 9 | S5 | B |
-| FR-GAM-07 | Bỏ qua chờ wave (phím N) cộng +50 Vàng, có hộp xác nhận và tùy chọn "không hỏi lại" | S | GDD 8 | S5 | B |
+| FR-GAM-07 | Bỏ qua chờ wave hoặc gọi wave sớm khi đang wave (phím N) cộng +50 Vàng; gọi sớm khóa khi ≥ 25 quái trên sân; có hộp xác nhận và tùy chọn "không hỏi lại" | S | GDD 8 | S5 | B |
 | FR-GAM-08 | Có 3 màn chiến dịch + Vô tận (dùng màn 3, sau wave 15 lặp wave 6–15, boss mỗi 5 wave, `hpGrowth` tiếp tục) | S | GDD 9 | S2, S5 | A, B |
 | FR-GAM-09 | Esc theo thứ tự ưu tiên qua `CancelStack`, mỗi lần bấm một bước: hủy ngắm Thiên thạch/hủy đặt tướng → đóng bảng tướng → mở Tạm dừng | M | GDD 4 | S3 | C |
 

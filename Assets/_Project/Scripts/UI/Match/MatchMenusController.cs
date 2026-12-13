@@ -117,9 +117,14 @@ namespace FateBastion.UI
                 return;
             }
 
-            bool paysGold = _game.Flow != null && _game.Flow.State == GameState.Resting;
-            string message = paysGold ? "Wave sau bắt đầu ngay, bạn nhận thêm Vàng." : "Wave đầu tiên bắt đầu ngay.";
-            ShowInMatch("Bỏ qua thời gian chờ?", message, dontAskAgain =>
+            GameState state = _game.Flow != null ? _game.Flow.State : GameState.Loading;
+            // During a wave the skip calls the next wave early, on top of the enemies still on the field (S5).
+            bool early = state == GameState.InWave;
+            string title = early ? "Gọi wave sau ngay?" : "Bỏ qua thời gian chờ?";
+            string message = early
+                ? "Wave sau xuất hiện cùng lúc với quái còn trên sân, bạn nhận thêm Vàng."
+                : state == GameState.Resting ? "Wave sau bắt đầu ngay, bạn nhận thêm Vàng." : "Wave đầu tiên bắt đầu ngay.";
+            ShowInMatch(title, message, dontAskAgain =>
             {
                 if (dontAskAgain) _game.SetAskBeforeSkip(false);
                 _game.ConfirmSkip();

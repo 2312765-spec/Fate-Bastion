@@ -59,6 +59,11 @@ namespace FateBastion.Game
         private Action _onSkipWave;
         private Action<int> _onWaveFinished;
         private Action _onCastleDestroyed;
+        private Action<EnemyController> _onEnemyCountChanged;
+        private Action<EnemyController> _onEnemyLeaving;
+        private Action<GameState> _onStateForSkip;
+        private Action<int> _onWaveSpawned;
+        private bool _shownCanSkip;
         private MetaSession _session;
         private ActionMapId _mapBeforePause = ActionMapId.Summoner;
         private bool _readyPending;
@@ -73,6 +78,12 @@ namespace FateBastion.Game
         /// with no listener the skip happens at once.
         /// </summary>
         public event Action SkipConfirmRequested;
+
+        /// <summary>
+        /// <see cref="CanSkip"/> changed: waiting starts or ends, pause, or the enemies on the field crossed the
+        /// early-call lock. The HUD shows the skip button from it instead of polling.
+        /// </summary>
+        public event Action<bool> SkipAvailabilityChanged;
 
         /// <summary>
         /// Relay of CommandAura.OnHeroEnteredAura (TEAM_ASSIGNMENT 3.1 #10) for UI listeners such as the level-1
@@ -96,7 +107,12 @@ namespace FateBastion.Game
         /// <summary>The Endless run beat the saved record.</summary>
         public bool LastResultIsNewRecord { get; private set; }
 
-        public bool CanSkip => Flow != null && Flow.CanSkip && !IsPaused;
+        /// <summary>Skip the wait (Preparing, Resting) or call the next wave early (InWave, under the enemy lock).</summary>
+        public bool CanSkip => Flow != null && !IsPaused
+                               && (Flow.CanSkip || Flow.CanCallEarly(EnemiesOnField, _economy.EarlyCallMaxEnemies, _waveManager.IsSpawning));
+
+        /// <summary>Enemies alive plus queued, every running wave together (the early-call lock counts these).</summary>
+        public int EnemiesOnField => _enemyManager != null ? _enemyManager.ActiveEnemies.Count + _enemyManager.QueuedCount : 0;
 
         /// <summary>Settings "Hỏi khi bỏ qua wave" (S9 skipConfirm); true without a save session.</summary>
         public bool AskBeforeSkip => _session == null || _session.Data.settings == null || _session.Data.settings.skipConfirm;
@@ -124,6 +140,11 @@ namespace FateBastion.Game
             _onSkipWave = RequestSkip;
             _onWaveFinished = HandleWaveFinished;
             _onCastleDestroyed = HandleCastleDestroyed;
+            _onEnemyCountChanged = _ => RefreshSkipAvailability();
+            // OnEnemyDespawned fires before the enemy leaves the active list, so it still counts here.
+            _onEnemyLeaving = _ => RefreshSkipAvailability(leaving: 1);
+            _onStateForSkip = _ => RefreshSkipAvailability();
+            _onWaveSpawned = _ => RefreshSkipAvailability();
         }
 
         private void Start()
@@ -137,8 +158,17 @@ namespace FateBastion.Game
         {
             UnsubscribeInput();
             if (_commandAura != null) _commandAura.OnHeroEnteredAura -= RelayHeroEnteredAura;
-            if (_waveManager != null) _waveManager.OnWaveFinished -= _onWaveFinished;
+            if (_waveManager != null)
+            {
+                _waveManager.OnWaveFinished -= _onWaveFinished;
+                _waveManager.OnWaveSpawned -= _onWaveSpawned;
+            }
             if (_castle != null) _castle.Destroyed -= _onCastleDestroyed;
+            if (_enemyManager != null)
+            {
+                _enemyManager.OnEnemySpawned -= _onEnemyCountChanged;
+                _enemyManager.OnEnemyDespawned -= _onEnemyLeaving;
+            }
             Wallet?.StopListeningToKills();
             if (Instance == this) Instance = null;
         }
@@ -192,6 +222,7 @@ namespace FateBastion.Game
             else Debug.LogWarning($"{name}: no LevelPaths in the scene (Map_Level<n>); enemies have no path.", this);
 
             _waveManager.OnWaveFinished += _onWaveFinished;
+            _waveManager.OnWaveSpawned += _onWaveSpawned;
             _waveManager.Init(Level, IsEndless && _catalog != null ? _catalog.EndlessSettings : null);
             _castle.Destroyed += _onCastleDestroyed;
 
@@ -200,6 +231,9 @@ namespace FateBastion.Game
             Flow.WaveStartRequested += HandleWaveStartRequested;
             Flow.WaveCleared += HandleWaveCleared;
             Flow.Ended += FinishMatch;
+            Flow.StateChanged += _onStateForSkip;
+            _enemyManager.OnEnemySpawned += _onEnemyCountChanged;
+            _enemyManager.OnEnemyDespawned += _onEnemyLeaving;
 
             if (_router != null) _router.SetActionMap(ActionMapId.Summoner);
             _readyPending = true;
@@ -324,6 +358,7 @@ namespace FateBastion.Game
             if (_router != null) _router.SetActionMap(ActionMapId.UI);
             _timeController.Pause();
             PausedChanged?.Invoke(true);
+            RefreshSkipAvailability();
         }
 
         public void Resume()
@@ -334,9 +369,13 @@ namespace FateBastion.Game
             _timeController.Resume();
             if (_router != null) _router.SetActionMap(_mapBeforePause);
             PausedChanged?.Invoke(false);
+            RefreshSkipAvailability();
         }
 
-        /// <summary>Skip key (N) or the HUD button: asks first when the setting says so and a dialog listens.</summary>
+        /// <summary>
+        /// Skip key (N) or the HUD button: skips the wait, or during a wave calls the next one early (S5). Asks first
+        /// when the setting says so and a dialog listens.
+        /// </summary>
         public void RequestSkip()
         {
             if (!CanSkip) return;
@@ -344,11 +383,33 @@ namespace FateBastion.Game
             else ConfirmSkip();
         }
 
-        /// <summary>Skips the wait now; +skip gold when the rest between waves was skipped.</summary>
+        /// <summary>
+        /// Skips the wait or calls the next wave early; +skip gold for skipping the rest and for an early call. Checked
+        /// again here: enemies may have crossed the lock while the confirm dialog was open.
+        /// </summary>
         public void ConfirmSkip()
         {
             if (!CanSkip) return;
-            if (Flow.Skip(out bool paysGold) && paysGold) Wallet.Add(_economy.SkipGold);
+            if (Flow.CanSkip)
+            {
+                if (Flow.Skip(out bool paysGold) && paysGold) Wallet.Add(_economy.SkipGold);
+            }
+            else if (Flow.CallEarly(EnemiesOnField, _economy.EarlyCallMaxEnemies, _waveManager.IsSpawning))
+            {
+                Wallet.Add(_economy.SkipGold);
+            }
+
+            RefreshSkipAvailability();
+        }
+
+        private void RefreshSkipAvailability(int leaving = 0)
+        {
+            bool canSkip = Flow != null && !IsPaused
+                           && (Flow.CanSkip || Flow.CanCallEarly(EnemiesOnField - leaving, _economy.EarlyCallMaxEnemies,
+                               _waveManager.IsSpawning));
+            if (canSkip == _shownCanSkip) return;
+            _shownCanSkip = canSkip;
+            SkipAvailabilityChanged?.Invoke(canSkip);
         }
 
         /// <summary>The dialog's "Không hỏi lại" box (S9 settings.skipConfirm).</summary>

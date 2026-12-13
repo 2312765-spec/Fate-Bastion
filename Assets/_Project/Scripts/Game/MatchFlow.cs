@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using FateBastion.Core;
 
 namespace FateBastion.Game
@@ -12,14 +13,19 @@ namespace FateBastion.Game
     /// InWave    --wave cleared, not last-->    Resting   (Endless: always)
     /// InWave    --last wave cleared, Castle alive--> Won (campaign only)
     /// Resting   --timer 0 or Skip (+gold)-->   InWave (next wave)
+    /// InWave    --CallEarly (+gold)-->         InWave (next wave runs with the ones still on the field)
     /// any playing state --Castle HP 0-->       Lost
     /// </code>
+    /// Waves called early run at the same time; each pays its own wave-end gold when it is clear, and the flow only
+    /// rests (or wins) once every running wave is clear.
     /// Pause is not a state: it is an overlay handled by GameManager and TimeController.
     /// </summary>
     public sealed class MatchFlow
     {
         private readonly float _prepareSeconds;
         private readonly float _restSeconds;
+        // Waves started and not yet clear; a handful at most, so a list scan is cheaper than a set.
+        private readonly List<int> _running = new List<int>(4);
 
         public MatchFlow(int waveCount, bool isEndless, float prepareSeconds, float restSeconds)
         {
@@ -59,7 +65,10 @@ namespace FateBastion.Game
         public bool IsPlaying => State == GameState.Preparing || State == GameState.InWave || State == GameState.Resting;
         public bool IsOver => State == GameState.Won || State == GameState.Lost;
 
-        /// <summary>Skip is only offered while waiting (Preparing or Resting).</summary>
+        /// <summary>Waves started and not yet clear (more than one after an early call).</summary>
+        public int RunningWaveCount => _running.Count;
+
+        /// <summary>Skipping the wait is offered while waiting (Preparing or Resting); see also <see cref="CanCallEarly"/>.</summary>
         public bool CanSkip => State == GameState.Preparing || State == GameState.Resting;
 
         /// <summary>Loading → Preparing: scene, pools and deck are ready.</summary>
@@ -97,10 +106,29 @@ namespace FateBastion.Game
             return true;
         }
 
+        /// <summary>
+        /// Calling the next wave while one is running (S5): there is a next wave (campaign), no wave is still spawning
+        /// (so one press adds one wave, and enemies not yet out cannot slip under the limit), and fewer than
+        /// <paramref name="maxEnemiesOnField"/> enemies are alive or queued.
+        /// </summary>
+        public bool CanCallEarly(int enemiesOnField, int maxEnemiesOnField, bool stillSpawning) =>
+            State == GameState.InWave && !stillSpawning && (IsEndless || CurrentWave < WaveCount)
+            && enemiesOnField < maxEnemiesOnField;
+
+        /// <summary>Starts the next wave now, on top of the running ones. False when <see cref="CanCallEarly"/> is false.</summary>
+        public bool CallEarly(int enemiesOnField, int maxEnemiesOnField, bool stillSpawning)
+        {
+            if (!CanCallEarly(enemiesOnField, maxEnemiesOnField, stillSpawning)) return false;
+            StartNextWave();
+            return true;
+        }
+
         /// <summary>WaveManager.OnWaveFinished(n). <paramref name="castleAlive"/> false → Lost first (S5 same-frame rule).</summary>
         public void NotifyWaveFinished(int wave, bool castleAlive)
         {
-            if (State != GameState.InWave || wave != CurrentWave) return;
+            if (State != GameState.InWave) return;
+            int index = _running.IndexOf(wave);
+            if (index < 0) return;
 
             if (!castleAlive)
             {
@@ -108,16 +136,18 @@ namespace FateBastion.Game
                 return;
             }
 
-            WavesCleared = wave;
-            bool last = !IsEndless && wave >= WaveCount;
-            if (!last)
+            _running.RemoveAt(index);
+            WavesCleared++;
+            bool allClear = _running.Count == 0;
+            bool won = allClear && !IsEndless && CurrentWave >= WaveCount;
+            if (allClear && !won)
             {
                 TimeLeft = _restSeconds;
                 SetState(GameState.Resting);
             }
 
             WaveCleared?.Invoke(wave);
-            if (last) End(true);
+            if (won) End(true);
         }
 
         /// <summary>Castle HP reached 0 in any playing state.</summary>
@@ -130,13 +160,16 @@ namespace FateBastion.Game
         {
             CurrentWave++;
             TimeLeft = 0f;
-            SetState(GameState.InWave);
+            _running.Add(CurrentWave);
+            // An early call is already InWave: no second state event.
+            if (State != GameState.InWave) SetState(GameState.InWave);
             WaveStartRequested?.Invoke(CurrentWave);
         }
 
         private void End(bool won)
         {
             TimeLeft = 0f;
+            _running.Clear();
             SetState(won ? GameState.Won : GameState.Lost);
             Ended?.Invoke(won);
         }
@@ -156,6 +189,8 @@ namespace FateBastion.Game
 
             CurrentWave = wave - 1;
             WavesCleared = Math.Max(0, wave - 1);
+            // The caller clears the field, so the waves still listed will never report.
+            _running.Clear();
             StartNextWave();
         }
 

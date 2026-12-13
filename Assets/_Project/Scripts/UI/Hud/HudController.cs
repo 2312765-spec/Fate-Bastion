@@ -56,6 +56,7 @@ namespace FateBastion.UI
         private Action<int> _onWaveStarted;
         private Action<int, int> _onCastle;
         private Action<MatchResult> _onEnded;
+        private Action<bool> _onSkipAvailability;
         private Action<HeroEventInfo> _onSelected;
         private Action<HeroEventInfo> _onHeroChanged;
         private Action<int> _onGold;
@@ -73,6 +74,7 @@ namespace FateBastion.UI
             _onWaveStarted = HandleWaveStarted;
             _onCastle = HandleCastle;
             _onEnded = _ => HandleMatchEnded();
+            _onSkipAvailability = ShowSkipButton;
             _onSelected = info => _heroPanel?.Select(info.Hero);
             _onHeroChanged = _ => RefreshHeroPanel();
             _onGold = HandleGold;
@@ -111,6 +113,7 @@ namespace FateBastion.UI
             HandleTotal(_deck.TotalPlaced);
             if (_game.TimeControl != null) SetText(_speedLabel, HudFormat.Speed(_game.TimeControl.Speed));
             HandleState(_game.Flow.State);
+            ShowSkipButton(_game.CanSkip);
         }
 
         private void OnDestroy()
@@ -205,6 +208,7 @@ namespace FateBastion.UI
             GameEvents.OnWaveStarted += _onWaveStarted;
             GameEvents.OnCastleDamaged += _onCastle;
             GameEvents.OnMatchEnded += _onEnded;
+            if (_game != null) _game.SkipAvailabilityChanged += _onSkipAvailability;
             HeroEvents.OnHeroSelected += _onSelected;
             HeroEvents.OnHeroUpgraded += _onHeroChanged;
             HeroEvents.OnHeroSold += _onHeroChanged;
@@ -229,6 +233,7 @@ namespace FateBastion.UI
             GameEvents.OnWaveStarted -= _onWaveStarted;
             GameEvents.OnCastleDamaged -= _onCastle;
             GameEvents.OnMatchEnded -= _onEnded;
+            if (_game != null) _game.SkipAvailabilityChanged -= _onSkipAvailability;
             HeroEvents.OnHeroSelected -= _onSelected;
             HeroEvents.OnHeroUpgraded -= _onHeroChanged;
             HeroEvents.OnHeroSold -= _onHeroChanged;
@@ -253,14 +258,15 @@ namespace FateBastion.UI
         private void HandleState(GameState state)
         {
             _state = state;
-            if (_skipButton != null)
-            {
-                bool canSkip = state == GameState.Preparing || state == GameState.Resting;
-                if (_skipButton.activeSelf != canSkip) _skipButton.SetActive(canSkip);
-            }
 
             _shownSeconds = -1;
             RefreshWaveText();
+        }
+
+        // Skip the wait, or call the next wave early during one until too many enemies are on the field (S5).
+        private void ShowSkipButton(bool canSkip)
+        {
+            if (_skipButton != null && _skipButton.activeSelf != canSkip) _skipButton.SetActive(canSkip);
         }
 
         private void HandleWaveStarted(int wave)
