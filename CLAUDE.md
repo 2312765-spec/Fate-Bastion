@@ -220,7 +220,7 @@ public enum GameState  { Loading, Preparing, InWave, Resting, Won, Lost }
 ### Input
 - Chỉ `InputRouter` đọc Input System và phát event. Hệ thống khác **không** đọc phím trực tiếp.
 - Đúng **một** Action Map bật tại một thời điểm (`Summoner` hoặc `UI`).
-- Phím: WASD di chuyển, Shift chạy nhanh, 1–5 chọn tướng, Q Thiên thạch, chuột trái chọn/đặt/thả, **giữ** chuột phải xoay camera, **bấm nhanh** chuột phải hủy (interaction `Tap`, < 0.2 s, di chuyển < 5 px), U nâng cấp, X bán, R Ultimate, N bỏ qua chờ wave, Esc, F1 debug.
+- Phím: WASD di chuyển, Shift chạy nhanh, 1–5 chọn tướng, Q Thiên thạch, chuột trái chọn/đặt/thả, **giữ** chuột phải xoay camera, **bấm nhanh** chuột phải hủy (interaction `Tap`, < 0.2 s, di chuyển < 5 px), U nâng cấp, X bán, R Ultimate, N bỏ qua chờ / gọi wave sớm, Esc, F1 debug.
 - **Esc theo thứ tự ưu tiên, mỗi lần bấm chỉ một bước:** hủy ngắm Thiên thạch / hủy đặt tướng → đóng bảng thông tin tướng → mở Tạm dừng. Cài bằng `Core/CancelStack`: vào chế độ thì `Push(this)`, tự thoát thì `Remove(this)`; **không** tự nghe `InputRouter.Cancel` để hủy chế độ của mình. Mở Tạm dừng nghe `InputRouter.PauseRequested` (Esc khi stack rỗng). Bấm nhanh chuột phải khi stack rỗng không làm gì.
 - Click lên UI không được xuyên xuống thế giới: kiểm tra `EventSystem.current.IsPointerOverGameObject()` trước khi xử lý Select.
 
@@ -319,7 +319,7 @@ public enum GameState  { Loading, Preparing, InWave, Resting, Won, Lost }
 | Quân số tối đa | 15 tướng; bán kính chiếm chỗ 0.8 m |
 | Nâng cấp | Cấp 2: 75% giá đặt, +40% ST, +10% tốc đánh, +10% tầm · Cấp 3: 150%, +100%, +20%, +15% (giá làm tròn xuống) |
 | Bán | hoàn `floor(goldSpent × 0.5)` (vd Epic cấp 2 → 306) |
-| Vàng | bắt đầu 300; quái thường +5, đặc biệt +10, boss +150; cuối wave 50 + 10 × n (+ `goldPerWave` của tướng trên sân); bỏ qua chờ +50 |
+| Vàng | bắt đầu 300; quái thường +5, đặc biệt +10, boss +150; cuối wave 50 + 10 × n (+ `goldPerWave` của tướng trên sân); bỏ qua chờ hoặc gọi wave sớm +50 (gọi sớm khóa khi ≥ 25 quái trên sân) |
 | Kim Thương Gia (`hero_thuong_nhan`) | Rare, Lôi, Support, ném xu (ST 4, 1 đòn/s, tầm 7.2 m); cuối mỗi wave +52 / 91 / 143 Vàng theo cấp; tối đa 3 trên sân (`maxPlaced`) |
 | Thành | 20 máu; thường −1, đặc biệt −2, boss −10; sao: ≥15 → 3★, ≥8 → 2★, còn sống → 1★ |
 | Màn | 15 wave; chuẩn bị 15 s; nghỉ 8 s; boss wave 5/10/15; đường chính ~130 m (đường bay ~100 m) |

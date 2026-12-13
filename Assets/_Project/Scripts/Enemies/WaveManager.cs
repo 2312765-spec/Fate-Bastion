@@ -16,6 +16,9 @@ namespace FateBastion.Enemies
         /// <summary>The wave spawned everything and none of its enemies remain (boss summons included). Raised once per wave.</summary>
         public event Action<int> OnWaveFinished;
 
+        /// <summary>The wave's schedule has requested its last enemy (S5 early call waits for it). Raised once per wave.</summary>
+        public event Action<int> OnWaveSpawned;
+
         private readonly List<WaveSchedule> _running = new List<WaveSchedule>(4);
         private readonly Stack<WaveSchedule> _spare = new Stack<WaveSchedule>(4);
         private readonly List<SpawnRequest> _buffer = new List<SpawnRequest>(64);
@@ -25,6 +28,9 @@ namespace FateBastion.Enemies
         private bool _subscribed;
 
         public LevelData Level => _level;
+
+        /// <summary>A started wave still has enemies to spawn.</summary>
+        public bool IsSpawning => _running.Count > 0;
 
         /// <summary>Number of waves in the level (15); Endless continues past it.</summary>
         public int WaveCount => _level != null && _level.waves != null ? _level.waves.Length : 0;
@@ -109,6 +115,7 @@ namespace FateBastion.Enemies
                 _running.RemoveAt(i);
                 _spare.Push(schedule);
                 _enemyManager.MarkWaveScheduleComplete(schedule.Wave);
+                OnWaveSpawned?.Invoke(schedule.Wave);
             }
         }
 
