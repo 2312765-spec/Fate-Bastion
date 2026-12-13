@@ -21,7 +21,7 @@ MonoBehaviour:
   attackType: 0
   damage: 20
   attacksPerSecond: 1
-  range: 3
+  range: 4.5
   goldPerWave: 
   maxPlaced: 0
   icon: {fileID: 21300000, guid: e8fd3e599a3a97d4ca2261cf7e0646af, type: 3}
