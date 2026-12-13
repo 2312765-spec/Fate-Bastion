@@ -36,3 +36,12 @@ MonoBehaviour:
     prefab: {fileID: 324023174782618358, guid: 9cd69403411c69d4ebbbb93720d10e42, type: 3}
     maxConcurrent: 2
     minInterval: 0
+  arcMaterial: {fileID: 2100000, guid: b6d3d9e7b3023ef4eb184660f90ca36c, type: 2}
+  arcMaxConcurrent: 12
+  arcMaxLinkDistance: 3.5
+  arcLifetime: 0.18
+  arcWidth: 0.12
+  arcJitter: 0.25
+  arcSegments: 6
+  arcHeight: 0.8
+  arcColor: {r: 1.6, g: 1.5, b: 0.7, a: 1}
