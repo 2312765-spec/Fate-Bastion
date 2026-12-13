@@ -535,14 +535,17 @@ namespace FateBastion.Editor.UI
         // until 1.1 s, thrown forward 1.1-1.4 s): the fireball gathers above the raised hands, is thrown at
         // DragonReleaseSeconds, lands at castDelay (blast), then the circle burns for the field's duration.
         public const string DragonUltimatePath = "Assets/_Project/Data/Skills/hero_long_vuong_ultimate.asset";
-        /// <summary>Centre of the charging fireball: just above the raised hands (2.6 m).</summary>
-        public const float DragonChargeHeight = 2.95f;
+        /// <summary>Size multiplier of the fireball (charge, halo, flames, sparks, thrown ball and trail).</summary>
+        public const float DragonFireballScale = 2f;
+        /// <summary>Centre of the charging fireball: above the raised hands (2.6 m), lifted with the ball's size so the
+        /// hands stay at its lower edge.</summary>
+        public const float DragonChargeHeight = 2.6f + 0.35f * DragonFireballScale;
         /// <summary>The fireball starts to gather as the hands pass the shoulders.</summary>
         public const float DragonChargeStartSeconds = 0.35f;
         /// <summary>The throw: the hands leave the overhead pose. castDelay - this = flight time.</summary>
         public const float DragonReleaseSeconds = 1.15f;
         private const float DragonMinFlight = 0.2f;
-        private const float DragonBallSize = 1.5f;
+        private const float DragonBallSize = 1.5f * DragonFireballScale;
         // Root loop length: one throw per cast. SkillRunner releases the effect after castDelay + duration.
         private const float DragonLoopSeconds = 10f;
 
@@ -597,7 +600,7 @@ namespace FateBastion.Editor.UI
                 {
                     Name = "ChargeHalo", Texture = FxTexture.Glow, Additive = true, LocalScaling = true, Loop = true,
                     Duration = DragonLoopSeconds, StartDelay = chargeStart, Burst = 1, NoFade = true,
-                    Lifetime = new Vector2(charge, charge), Size = new Vector2(2.8f, 2.8f),
+                    Lifetime = new Vector2(charge, charge), Size = new Vector2(2.8f, 2.8f) * DragonFireballScale,
                     Color = new Color(1f, 0.4f, 0.08f, 0.45f), Curve = SizeCurve.Grow, MaxParticles = 1,
                     Offset = chargePoint
                 }, materials, Vector3.one);
@@ -607,8 +610,9 @@ namespace FateBastion.Editor.UI
                 var flames = AddDragonLayer(root.transform, new Layer
                 {
                     Name = "ChargeFlames", Texture = FxTexture.Flame, Additive = true, LocalScaling = true, Loop = true,
-                    Duration = DragonLoopSeconds, StartDelay = chargeStart, ShapeRadius = 0.35f,
-                    Speed = new Vector2(0.4f, 0.8f), Lifetime = new Vector2(0.3f, 0.45f), Size = new Vector2(0.55f, 0.85f),
+                    Duration = DragonLoopSeconds, StartDelay = chargeStart, ShapeRadius = 0.35f * DragonFireballScale,
+                    Speed = new Vector2(0.4f, 0.8f) * DragonFireballScale, Lifetime = new Vector2(0.3f, 0.45f),
+                    Size = new Vector2(0.55f, 0.85f) * DragonFireballScale,
                     Color = new Color(1f, 0.55f, 0.15f), Curve = SizeCurve.Shrink, MaxParticles = 20,
                     Offset = chargePoint
                 }, materials, Vector3.one);
@@ -616,8 +620,9 @@ namespace FateBastion.Editor.UI
                 {
                     Name = "ChargeSparks", Texture = FxTexture.Spark, Additive = true, Render = RenderKind.Stretched,
                     LocalScaling = true, Loop = true, Duration = DragonLoopSeconds, StartDelay = chargeStart,
-                    ShapeRadius = 1.5f,
-                    Speed = new Vector2(-4.5f, -3.5f), Lifetime = new Vector2(0.3f, 0.35f), Size = new Vector2(0.05f, 0.08f),
+                    ShapeRadius = 1.5f * DragonFireballScale,
+                    Speed = new Vector2(-4.5f, -3.5f) * DragonFireballScale, Lifetime = new Vector2(0.3f, 0.35f),
+                    Size = new Vector2(0.05f, 0.08f) * DragonFireballScale,
                     Color = new Color(1f, 0.8f, 0.35f), MaxParticles = 20, Offset = chargePoint
                 }, materials, Vector3.one);
                 ParticleSystem.ShapeModule sparkShape = sparks.shape;
@@ -629,15 +634,15 @@ namespace FateBastion.Editor.UI
                 var trail = AddDragonLayer(root.transform, new Layer
                 {
                     Name = "FireballTrail", Texture = FxTexture.Glow, Additive = true, World = true, ShapeScaling = true,
-                    Loop = true, Duration = flight, Rate = 40f, ShapeRadius = 0.15f, Lifetime = new Vector2(0.2f, 0.3f),
-                    Size = new Vector2(0.7f, 1f), Color = new Color(1f, 0.5f, 0.12f), Curve = SizeCurve.Shrink,
+                    Loop = true, Duration = flight, Rate = 40f, ShapeRadius = 0.15f * DragonFireballScale,
+                    Lifetime = new Vector2(0.2f, 0.3f), Size = new Vector2(0.7f, 1f) * DragonFireballScale, Color = new Color(1f, 0.5f, 0.12f), Curve = SizeCurve.Shrink,
                     MaxParticles = 30
                 }, materials, Vector3.one);
                 var smokeTrail = AddDragonLayer(root.transform, new Layer
                 {
                     Name = "SmokeTrail", Texture = FxTexture.Smoke, World = true, ShapeScaling = true, Loop = true,
-                    Duration = flight, Rate = 18f, ShapeRadius = 0.2f, Lifetime = new Vector2(0.5f, 0.7f),
-                    Size = new Vector2(0.6f, 0.9f), Color = new Color(0.2f, 0.14f, 0.1f, 0.45f), Curve = SizeCurve.Grow,
+                    Duration = flight, Rate = 18f, ShapeRadius = 0.2f * DragonFireballScale,
+                    Lifetime = new Vector2(0.5f, 0.7f), Size = new Vector2(0.6f, 0.9f) * DragonFireballScale, Color = new Color(0.2f, 0.14f, 0.1f, 0.45f), Curve = SizeCurve.Grow,
                     MaxParticles = 30
                 }, materials, Vector3.one);
                 ParticleSystem.SubEmittersModule subEmitters = fireball.subEmitters;

@@ -252,6 +252,8 @@ namespace FateBastion.Tests.EditMode.S11
             Assert.AreEqual(FxPrefabBuilder.DragonChargeHeight, core.transform.localPosition.y, 0.01f);
             Assert.AreEqual(FxPrefabBuilder.DragonReleaseSeconds,
                 core.main.startDelay.constant + core.main.startLifetime.constantMax, 0.01f, "Charged until the throw.");
+            Assert.AreEqual(1.5f * FxPrefabBuilder.DragonFireballScale, core.main.startSize.constantMax, 0.01f,
+                "Charged ball at its full size.");
 
             var fireball = prefab.GetComponent<ParticleSystem>();
             float release = fireball.main.startDelay.constant;
@@ -261,6 +263,8 @@ namespace FateBastion.Tests.EditMode.S11
             Assert.AreEqual(1f, fireball.shape.position.z + fireball.velocityOverLifetime.z.constant * life, 0.01f);
             Assert.AreEqual(land, release + life, 0.01f, "Lands when the damage is applied.");
             Assert.AreEqual(1, fireball.main.maxParticles);
+            Assert.AreEqual(core.main.startSize.constantMax, fireball.main.startSize.constantMax, 0.01f,
+                "The thrown ball is as big as the charged one.");
 
             var flash = prefab.transform.Find("ImpactFlash").GetComponent<ParticleSystem>();
             Assert.AreEqual(land, flash.main.startDelay.constant, 0.01f, "Blast when the ball lands.");
