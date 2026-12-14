@@ -29,6 +29,12 @@ namespace FateBastion.UI
 
         public static void Merge() => Play(UiSound.Merge);
 
+        /// <summary>The new hero of a merge flips in: the gacha reveal sound of its rarity, so both moments sound alike.</summary>
+        public static void MergeReveal(Rarity rarity)
+        {
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayGachaReveal(rarity);
+        }
+
         public static void Error() => Play(UiSound.Error);
 
         private static void Play(UiSound cue)

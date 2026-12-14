@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using PrimeTween;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,7 +12,8 @@ namespace FateBastion.UI
     /// <summary>
     /// Screen_Collection "Túi &amp; Deck" (S8, S10, B-15): every hero with its copies, the five deck slots, and Merge per
     /// rarity behind the shared ConfirmDialog. Deck editing by clicks: pick a slot then a hero, or a hero then a slot;
-    /// a hero already in the deck swaps places (DeckService.TrySetSlot).
+    /// a hero already in the deck swaps places (DeckService.TrySetSlot). A merge plays <see cref="MergeRevealScreen"/>
+    /// (C-12); when it closes the bag scrolls to the new hero, which flashes, and the spare count ticks down.
     /// </summary>
     public sealed class CollectionScreen : LobbyScreen
     {
@@ -23,6 +25,10 @@ namespace FateBastion.UI
         private readonly Button[] _mergeButtons = new Button[3];
         private readonly TMP_Text[] _spareTexts = new TMP_Text[3];
         private Transform _gridContent;
+        private ScrollRect _gridScroll;
+        private MergeRevealScreen _reveal;
+        private int _pendingMergeIndex = -1;
+        private int _pendingSpareBefore;
         private TMP_Text _deckStatus;
         private int _selectedSlot = -1;
         private string _selectedHero;
@@ -46,6 +52,9 @@ namespace FateBastion.UI
             if (hint != null) hint.text = "Chọn ô deck rồi chọn tướng trong túi (hoặc ngược lại)";
 
             _gridContent = UiFind.Node(transform, "HeroGrid/Viewport/Content", this);
+            _gridScroll = UiFind.Optional<ScrollRect>(transform, "HeroGrid");
+            _reveal = GetComponentInChildren<MergeRevealScreen>(true);
+            if (_reveal != null) _reveal.Finished += HandleRevealFinished;
             if (_gridContent != null)
             {
                 for (int i = 0; i < _gridContent.childCount; i++) AddGridCard(_gridContent.GetChild(i));
@@ -224,6 +233,10 @@ namespace FateBastion.UI
 
         private void Merge(Rarity rarity)
         {
+            CollectionService collection = Context.Session.Collection;
+            int spareBefore = collection.SpareCopies(Context.Data, rarity);
+            // The copies MergeAuto is about to spend (same pure selection), shown as the cards that fuse.
+            List<string> spent = collection.AutoSelect(Context.Data, rarity);
             MergeResult result = Context.Session.MergeAuto(rarity);
             if (!result.Success)
             {
@@ -234,9 +247,70 @@ namespace FateBastion.UI
                 return;
             }
 
+            if (_reveal != null)
+            {
+                _pendingMergeIndex = System.Array.IndexOf(MergeRarities, rarity);
+                _pendingSpareBefore = spareBefore;
+                // The save already changed (Refresh ran); keep the old count under the overlay, it ticks down after.
+                if (_pendingMergeIndex >= 0 && _spareTexts[_pendingMergeIndex] != null)
+                    _spareTexts[_pendingMergeIndex].text = $"Thừa: {spareBefore}";
+                _reveal.Show(result, rarity, spent);
+                return;
+            }
+
             LobbySounds.Merge();
             string bonus = result.GemsAwarded > 0 ? $" Tướng mới: +{UiText.Gems(result.GemsAwarded)}." : string.Empty;
             Context.Message("Ghép thành công", $"Bạn nhận được {Context.HeroName(result.HeroId)} ({UiText.RarityName(result.Rarity)}).{bonus}");
+        }
+
+        // After the reveal: count the spent spares down, then bring the new hero into view and make it flash.
+        private void HandleRevealFinished(string heroId)
+        {
+            int index = _pendingMergeIndex;
+            _pendingMergeIndex = -1;
+            if (index >= 0 && _spareTexts[index] != null)
+            {
+                TMP_Text text = _spareTexts[index];
+                int to = Context.Session.Collection.SpareCopies(Context.Data, MergeRarities[index]);
+                Tween.StopAll(text);
+                Tween.Custom(text, _pendingSpareBefore, to, 0.5f, (t, v) => t.text = $"Thừa: {Mathf.RoundToInt(v)}",
+                    Ease.OutQuad, useUnscaledTime: true);
+            }
+
+            HeroCardView card = FindGridCard(heroId);
+            if (card == null) return;
+            ScrollTo(card.Root);
+            Tween.StopAll(card.Root);
+            card.Root.localScale = Vector3.one;
+            Tween.PunchScale(card.Root, new Vector3(0.15f, 0.15f, 0f), 0.45f, frequency: 6f, cycles: 2, startDelay: 0.25f,
+                useUnscaledTime: true);
+        }
+
+        private HeroCardView FindGridCard(string heroId)
+        {
+            if (heroId == null) return null;
+            foreach (HeroCardView card in _gridCards)
+            {
+                if (card.HeroId == heroId && card.Root.gameObject.activeSelf) return card;
+            }
+
+            return null;
+        }
+
+        // Scrolls the bag so the card sits in the middle of the viewport (clamped to the ends).
+        private void ScrollTo(RectTransform card)
+        {
+            if (_gridScroll == null || _gridScroll.content == null || _gridScroll.viewport == null) return;
+            Canvas.ForceUpdateCanvases();
+            float content = _gridScroll.content.rect.height;
+            float view = _gridScroll.viewport.rect.height;
+            if (content <= view) return;
+
+            float cardCentre = -card.anchoredPosition.y; // Grid cards hang down from the content's top.
+            float target = Mathf.Clamp01(1f - (cardCentre - view * 0.5f) / (content - view));
+            Tween.StopAll(_gridScroll);
+            Tween.Custom(_gridScroll, _gridScroll.verticalNormalizedPosition, target, 0.35f,
+                (scroll, v) => scroll.verticalNormalizedPosition = v, Ease.OutCubic, useUnscaledTime: true);
         }
 
         private static string DeckStatus(DeckError error)
