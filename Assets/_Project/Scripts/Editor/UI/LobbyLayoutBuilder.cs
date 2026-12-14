@@ -13,7 +13,7 @@ namespace FateBastion.Editor.UI
     /// Tools > Create Lobby Layout: builds the out-of-match screens and the in-match menus (C-12, GDD section 9).
     /// One-shot: existing prefabs are reused, never overwritten, so view scripts B attached later are not lost.
     /// </summary>
-    public static class LobbyLayoutBuilder
+    public static partial class LobbyLayoutBuilder
     {
         public const string PrefabFolder = HudLayoutBuilder.PrefabFolder;
 
@@ -466,6 +466,8 @@ namespace FateBastion.Editor.UI
                 Preferred(AddText(Node("SpareText", row), "Thừa: 4", Regular, 22f, TextColor, TextAlignmentOptions.Right).rectTransform, 100f, 72f)
                     .flexibleWidth = 1f;
             }
+
+            BuildMergeReveal(root, scene, heroCard);
             return root.gameObject;
         }
 
