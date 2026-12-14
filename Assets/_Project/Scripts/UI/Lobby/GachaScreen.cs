@@ -23,7 +23,7 @@ namespace FateBastion.UI
         private TMP_Text _pull1Label;
         private TMP_Text _pull10Label;
 
-        public override string Title => "Gacha";
+        public override string Title => "Summon";
 
         protected override void OnBind()
         {

@@ -289,7 +289,7 @@ namespace FateBastion.Editor.UI
             Vertical(menu, 18f, TextAnchor.UpperCenter);
             menu.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             BuildButton(menu, "PlayButton", "Chơi", 440f, 92f, 36f);
-            BuildButton(menu, "GachaButton", "Gacha", 440f, 72f, 28f);
+            BuildButton(menu, "GachaButton", "Summon", 440f, 72f, 28f);
             BuildButton(menu, "CollectionButton", "Túi & Deck", 440f, 72f, 28f);
             BuildButton(menu, "SettingsButton", "Cài đặt", 440f, 72f, 28f);
             BuildButton(menu, "QuitButton", "Thoát", 440f, 72f, 28f);

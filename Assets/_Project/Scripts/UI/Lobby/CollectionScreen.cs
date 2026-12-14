@@ -187,7 +187,7 @@ namespace FateBastion.UI
 
             if (CollectionService.CopiesOf(Context.Data, id) < 1)
             {
-                Context.Message("Chưa sở hữu", $"Bạn chưa có {Context.HeroName(id)}. Quay Gacha để nhận.");
+                Context.Message("Chưa sở hữu", $"Bạn chưa có {Context.HeroName(id)}. Vào Summon để nhận.");
                 return;
             }
 
